@@ -136,7 +136,7 @@ private fun TabItem(
     modifier: Modifier = Modifier,
 ) {
     val colors = FeeloTheme.colors
-    val tint: Color = if (selected) colors.primary else colors.muted
+    val tint: Color = if (selected) colors.ink else colors.muted
     val interaction = remember { MutableInteractionSource() }
     val label = stringResource(if (tab == ChildTab.Home) Res.string.child_nav_home else Res.string.child_nav_favorites)
     val icon: FeeloIcon = when (tab) {

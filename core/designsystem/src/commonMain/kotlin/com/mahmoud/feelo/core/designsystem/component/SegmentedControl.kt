@@ -58,7 +58,7 @@ fun SegmentedControl(
         options.forEachIndexed { index, label ->
             val selected = index == selectedIndex
             val background by animateColorAsState(
-                if (selected) colors.primary else colors.divider,
+                if (selected) colors.accent else colors.divider,
                 label = "segmentBg",
             )
             val interaction = remember { MutableInteractionSource() }
@@ -81,7 +81,7 @@ fun SegmentedControl(
                 Text(
                     text = label,
                     style = if (selected) FeeloTheme.typography.titleMedium else FeeloTheme.typography.bodyLarge,
-                    color = if (selected) colors.onPrimary else colors.ink,
+                    color = if (selected) colors.onAccent else colors.ink,
                     maxLines = 1,
                 )
             }

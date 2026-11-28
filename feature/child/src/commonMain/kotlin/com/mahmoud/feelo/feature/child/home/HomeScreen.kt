@@ -355,13 +355,13 @@ private fun ThumbWithPlay(video: Video, progress: Float, modifier: Modifier) {
                 Modifier
                     .align(Alignment.Center)
                     .size(64.dp)
-                    .background(colors.surface, FeeloTheme.shapes.pill),
+                    .background(colors.accent, FeeloTheme.shapes.pill),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     icon = FeeloIcons.PlayFilled,
                     contentDescription = null,
-                    tint = colors.primary,
+                    tint = colors.onAccent,
                     size = 28.dp,
                 )
             }

@@ -54,8 +54,12 @@ import com.mahmoud.feelo.core.designsystem.theme.LocalContentColor
 import com.mahmoud.feelo.core.designsystem.theme.SurfaceTone
 import org.jetbrains.compose.resources.stringResource
 
-/** Fill color of a [PrimaryButton]: blue (default), yellow (gate "دخول"), ink (DoneToday). */
-enum class PrimaryButtonTone { Primary, Accent, Ink }
+/**
+ * Fill color of a [PrimaryButton]. Text on yellow is always navy, never white.
+ * - [Primary]: yellow `accent` (every main call to action).
+ * - [Soft]: light yellow `accentSoft` (the +1 / +3 grants).
+ */
+enum class PrimaryButtonTone { Primary, Soft }
 
 /**
  * Main call to action. 56dp tall (primary child action size).
@@ -72,9 +76,8 @@ fun PrimaryButton(
 ) {
     val colors = FeeloTheme.colors
     val (background, content) = when (tone) {
-        PrimaryButtonTone.Primary -> colors.primary to colors.onPrimary
-        PrimaryButtonTone.Accent -> colors.accent to colors.onAccent
-        PrimaryButtonTone.Ink -> colors.ink to colors.onPrimary
+        PrimaryButtonTone.Primary -> colors.accent to colors.onAccent
+        PrimaryButtonTone.Soft -> colors.accentSoft to colors.onAccent
     }
     ButtonFrame(
         onClick = onClick,
@@ -287,16 +290,15 @@ fun PrimaryButtonShowcase() {
         PrimaryButton(stringResource(Res.string.showcase_play), onClick = {}, icon = FeeloIcons.PlayFilled)
         PrimaryButton(stringResource(Res.string.showcase_next), onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth())
         PrimaryButton(
-            text = stringResource(Res.string.showcase_go_home),
+            text = stringResource(Res.string.showcase_next),
             onClick = {},
-            tone = PrimaryButtonTone.Ink,
+            tone = PrimaryButtonTone.Soft,
             modifier = Modifier.fillMaxWidth(),
         )
         DarkShowcasePanel {
             PrimaryButton(
                 text = stringResource(Res.string.showcase_enter),
                 onClick = {},
-                tone = PrimaryButtonTone.Accent,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

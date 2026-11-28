@@ -50,7 +50,7 @@ fun PlanCard(
 ) {
     val colors = FeeloTheme.colors
     val shape = FeeloTheme.shapes.card
-    val borderColor by animateColorAsState(if (selected) colors.primary else colors.border, label = "planBorder")
+    val borderColor by animateColorAsState(if (selected) colors.ink else colors.border, label = "planBorder")
     Box(modifier.padding(top = if (badge != null) 14.dp else 0.dp)) {
         Row(
             Modifier
@@ -77,13 +77,13 @@ fun PlanCard(
             Text(
                 text = badge,
                 style = FeeloTheme.typography.labelLarge,
-                color = colors.onPrimary,
+                color = colors.onAccent,
                 maxLines = 1,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = (-24).dp, y = (-14).dp)
                     .clip(FeeloTheme.shapes.pill)
-                    .background(colors.primary)
+                    .background(colors.accent)
                     .padding(horizontal = FeeloTheme.spacing.md, vertical = FeeloTheme.spacing.xxs),
             )
         }

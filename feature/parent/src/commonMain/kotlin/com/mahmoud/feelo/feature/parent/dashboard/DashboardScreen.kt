@@ -42,7 +42,8 @@ import com.mahmoud.feelo.core.designsystem.component.Icon
 import com.mahmoud.feelo.core.designsystem.component.IconButtonLarge
 import com.mahmoud.feelo.core.designsystem.component.IconButtonTone
 import com.mahmoud.feelo.core.designsystem.component.ProgressTrack
-import com.mahmoud.feelo.core.designsystem.component.SecondaryButton
+import com.mahmoud.feelo.core.designsystem.component.PrimaryButton
+import com.mahmoud.feelo.core.designsystem.component.PrimaryButtonTone
 import com.mahmoud.feelo.core.designsystem.component.Text
 import com.mahmoud.feelo.core.designsystem.component.Toggle
 import com.mahmoud.feelo.core.designsystem.component.ageBandLabel
@@ -279,8 +280,18 @@ private fun TodayCard(quota: DailyQuota, onGrant: (Int) -> Unit) {
             color = colors.muted,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(FeeloTheme.spacing.sm)) {
-            SecondaryButton(text = grantLabel(1, minutesMode), onClick = { onGrant(1) }, modifier = Modifier.weight(1f))
-            SecondaryButton(text = grantLabel(3, minutesMode), onClick = { onGrant(3) }, modifier = Modifier.weight(1f))
+            PrimaryButton(
+                text = grantLabel(1, minutesMode),
+                onClick = { onGrant(1) },
+                tone = PrimaryButtonTone.Soft,
+                modifier = Modifier.weight(1f),
+            )
+            PrimaryButton(
+                text = grantLabel(3, minutesMode),
+                onClick = { onGrant(3) },
+                tone = PrimaryButtonTone.Soft,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

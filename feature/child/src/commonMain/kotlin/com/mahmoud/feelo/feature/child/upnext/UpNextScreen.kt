@@ -237,10 +237,10 @@ private fun PrimaryChoice(video: Video, collectionTitle: String, onClick: () -> 
                     Modifier
                         .align(Alignment.Center)
                         .size(64.dp)
-                        .background(colors.primary, FeeloTheme.shapes.pill),
+                        .background(colors.accent, FeeloTheme.shapes.pill),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(icon = FeeloIcons.PlayFilled, contentDescription = null, tint = colors.onPrimary, size = 28.dp)
+                    Icon(icon = FeeloIcons.PlayFilled, contentDescription = null, tint = colors.onAccent, size = 28.dp)
                 }
             },
         )

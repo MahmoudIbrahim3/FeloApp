@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Fully rounded selectable chip (child switcher, age band picker).
- * Selected = ink fill; unselected = white with a border. Min height 48dp.
+ * Selected = yellow fill with navy text; unselected = white with a border. Min height 48dp.
  */
 @Composable
 fun Chip(
@@ -50,8 +50,8 @@ fun Chip(
 ) {
     val colors = FeeloTheme.colors
     val shape = FeeloTheme.shapes.pill
-    val background by animateColorAsState(if (selected) colors.ink else colors.surface, label = "chipBg")
-    val content by animateColorAsState(if (selected) colors.onPrimary else colors.ink, label = "chipFg")
+    val background by animateColorAsState(if (selected) colors.accent else colors.surface, label = "chipBg")
+    val content = if (selected) colors.onAccent else colors.ink
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = modifier

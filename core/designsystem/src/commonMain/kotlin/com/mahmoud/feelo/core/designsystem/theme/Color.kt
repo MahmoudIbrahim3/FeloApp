@@ -19,6 +19,8 @@ data class FeeloColors(
     val onPrimary: Color = Color(0xFFFFFFFF),
     val accent: Color = Color(0xFFFFB627),
     val onAccent: Color = Color(0xFF17243A),
+    /** Light yellow fill of soft buttons (+1 / +3), navy text on it. Same value as the Letters cover bg. */
+    val accentSoft: Color = Color(0xFFFFE6B0),
     val border: Color = Color(0xFFC9D3E0),
     val divider: Color = Color(0xFFE3E9F1),
     val success: Color = Color(0xFF1F7A4A),

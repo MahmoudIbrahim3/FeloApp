@@ -75,13 +75,13 @@ fun GrantScreen(state: GrantUiState, onEvent: (GrantEvent) -> Unit, modifier: Mo
             PrimaryButton(
                 text = label(1, minutesMode),
                 onClick = { onEvent(GrantEvent.Grant(1)) },
-                tone = PrimaryButtonTone.Accent,
+                tone = PrimaryButtonTone.Soft,
                 modifier = Modifier.fillMaxWidth(),
             )
             PrimaryButton(
                 text = label(3, minutesMode),
                 onClick = { onEvent(GrantEvent.Grant(3)) },
-                tone = PrimaryButtonTone.Accent,
+                tone = PrimaryButtonTone.Soft,
                 modifier = Modifier.fillMaxWidth(),
             )
             SecondaryButton(

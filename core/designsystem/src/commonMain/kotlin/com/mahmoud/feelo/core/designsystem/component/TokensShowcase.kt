@@ -24,7 +24,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ColorTokensShowcase() {
     val c = FeeloTheme.colors
     val base = listOf(
-        c.ink, c.muted, c.background, c.surface, c.primary, c.primaryDark, c.accent,
+        c.ink, c.muted, c.background, c.surface, c.primary, c.primaryDark, c.accent, c.accentSoft,
         c.border, c.divider, c.success, c.danger, c.celebrate,
     )
     val dark = listOf(c.darkBackground, c.darkBackgroundAlt, c.darkSurface, c.darkSurfaceHigh)

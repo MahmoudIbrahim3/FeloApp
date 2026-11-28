@@ -47,7 +47,6 @@ import com.mahmoud.feelo.core.designsystem.component.IconButtonTone
 import com.mahmoud.feelo.core.designsystem.component.PinDots
 import com.mahmoud.feelo.core.designsystem.component.PinPad
 import com.mahmoud.feelo.core.designsystem.component.PrimaryButton
-import com.mahmoud.feelo.core.designsystem.component.PrimaryButtonTone
 import com.mahmoud.feelo.core.designsystem.component.Text
 import com.mahmoud.feelo.core.designsystem.icon.FeeloIcons
 import com.mahmoud.feelo.core.designsystem.preview.FeeloPreview
@@ -173,7 +172,6 @@ private fun PinStage(state: GateUiState, onEvent: (GateEvent) -> Unit, modifier:
         PrimaryButton(
             text = stringResource(Res.string.gate_enter),
             onClick = { onEvent(GateEvent.Submit) },
-            tone = PrimaryButtonTone.Accent,
             enabled = state.canSubmitPin,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -218,7 +216,6 @@ private fun AdultCheckStage(stage: GateStage.AdultCheck, state: GateUiState, onE
         PrimaryButton(
             text = stringResource(Res.string.gate_confirm),
             onClick = { onEvent(GateEvent.AnswerSubmit) },
-            tone = PrimaryButtonTone.Accent,
             enabled = stage.answer.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -249,7 +246,6 @@ private fun NewPinStage(stage: GateStage.NewPin, state: GateUiState, onEvent: (G
         PrimaryButton(
             text = stringResource(if (confirming) Res.string.gate_save else Res.string.gate_next),
             onClick = { onEvent(GateEvent.Submit) },
-            tone = PrimaryButtonTone.Accent,
             enabled = state.entered.length == PIN_LENGTH && !state.busy,
             modifier = Modifier.fillMaxWidth(),
         )

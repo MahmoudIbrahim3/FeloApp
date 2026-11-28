@@ -160,8 +160,8 @@ fun AvatarColorPicker(
 }
 
 /**
- * One row of the three age bands (ChildSetup.png shows the old 2×2 grid of four). Selected = ink
- * fill.
+ * One row of the three age bands (ChildSetup.png shows the old 2×2 grid of four). Selected =
+ * yellow fill with navy text.
  */
 @Composable
 fun AgeBandPicker(
@@ -183,7 +183,7 @@ fun AgeBandPicker(
 private fun AgeBandOption(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val colors = FeeloTheme.colors
     val shape = FeeloTheme.shapes.button
-    val background by animateColorAsState(if (selected) colors.ink else colors.surface, label = "ageBg")
+    val background by animateColorAsState(if (selected) colors.accent else colors.surface, label = "ageBg")
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier
@@ -204,14 +204,15 @@ private fun AgeBandOption(label: String, selected: Boolean, onClick: () -> Unit,
         Text(
             text = label,
             style = if (selected) FeeloTheme.typography.titleMedium else FeeloTheme.typography.bodyLarge,
-            color = if (selected) colors.onPrimary else colors.ink,
+            color = colors.ink,
         )
     }
 }
 
 /**
- * A collection to switch on or off during setup (SetupCollections.png): cover color with a
- * primary border and a check when on, white with an empty ring when off.
+ * A collection to switch on or off during setup (SetupCollections.png): cover color with a navy
+ * border and a yellow check when on (a yellow border would vanish on the light covers), white
+ * with an empty ring when off.
  */
 @Composable
 fun CollectionPickCard(
@@ -230,7 +231,7 @@ fun CollectionPickCard(
             .height(72.dp)
             .clip(shape)
             .background(background)
-            .then(if (on) Modifier.border(3.dp, colors.primary, shape) else Modifier)
+            .then(if (on) Modifier.border(3.dp, colors.ink, shape) else Modifier)
             .toggleable(value = on, role = Role.Checkbox, onValueChange = onToggle)
             .padding(horizontal = FeeloTheme.spacing.md),
         verticalAlignment = Alignment.CenterVertically,
@@ -244,10 +245,10 @@ fun CollectionPickCard(
         )
         when {
             on -> Box(
-                Modifier.size(24.dp).background(colors.primary, FeeloTheme.shapes.pill),
+                Modifier.size(24.dp).background(colors.accent, FeeloTheme.shapes.pill),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(FeeloIcons.Check, contentDescription = null, tint = colors.onPrimary, size = 16.dp)
+                Icon(FeeloIcons.Check, contentDescription = null, tint = colors.onAccent, size = 16.dp)
             }
             else -> Box(Modifier.size(24.dp).border(2.dp, colors.border, FeeloTheme.shapes.pill))
         }

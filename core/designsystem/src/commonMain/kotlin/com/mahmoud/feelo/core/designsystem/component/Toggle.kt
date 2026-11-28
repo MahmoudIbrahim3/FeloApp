@@ -35,7 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * On/off switch. Track 52×32dp inside a ≥ 56×48dp touch area.
- * Matches Parent.png: on = thumb on the right with a primary track, off = thumb on the left,
+ * Matches Parent.png: on = thumb on the right with a navy track, off = thumb on the left,
  * regardless of layout direction (the reference screen does not mirror the switch in RTL).
  */
 @Composable
@@ -47,7 +47,7 @@ fun Toggle(
 ) {
     val colors = FeeloTheme.colors
     val bias by animateFloatAsState(if (checked) 1f else -1f, label = "toggleThumb")
-    val track by animateColorAsState(if (checked) colors.primary else colors.border, label = "toggleTrack")
+    val track by animateColorAsState(if (checked) colors.ink else colors.border, label = "toggleTrack")
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = FeeloTheme.sizes.childTouchTarget, minHeight = FeeloTheme.sizes.minTouchTarget)

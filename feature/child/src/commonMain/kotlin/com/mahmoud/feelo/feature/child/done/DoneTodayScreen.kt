@@ -26,7 +26,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.mahmoud.feelo.core.designsystem.component.Icon
 import com.mahmoud.feelo.core.designsystem.component.PrimaryButton
-import com.mahmoud.feelo.core.designsystem.component.PrimaryButtonTone
 import com.mahmoud.feelo.core.designsystem.component.QuotaDots
 import com.mahmoud.feelo.core.designsystem.component.Text
 import com.mahmoud.feelo.core.designsystem.icon.FeeloIcons
@@ -101,7 +100,6 @@ fun DoneTodayScreen(
         PrimaryButton(
             text = stringResource(Res.string.child_done_home),
             onClick = { onEvent(DoneTodayEvent.HomeClicked) },
-            tone = PrimaryButtonTone.Ink,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(FeeloTheme.spacing.md))
