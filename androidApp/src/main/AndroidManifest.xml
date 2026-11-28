@@ -10,9 +10,14 @@
          ID. Strips AD_ID even if a library's manifest merges it in. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 
+    <!-- No backups (compliance B8): the children's nicknames and history stay on this device, and a
+         restored PIN entry can't be decrypted by a new device's Keystore anyway. allowBackup="false"
+         covers Android 9-11; on Android 12+ it no longer stops device-to-device transfer, so
+         dataExtractionRules excludes everything from both cloud backup and device transfer. -->
     <application
         android:name=".FeeloApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
