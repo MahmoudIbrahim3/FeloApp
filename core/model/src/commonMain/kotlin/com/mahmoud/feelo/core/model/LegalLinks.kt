@@ -24,7 +24,7 @@ data class LegalLinks(
         val Default: LegalLinks = LegalLinks(
             terms = "https://feelo.clipdownapp.com/terms",
             privacy = "https://feelo.clipdownapp.com/privacy",
-            supportEmail = "feelokids@gmail.com",
+            supportEmail = "feelokidsapp@gmail.com",
         )
     }
 }
