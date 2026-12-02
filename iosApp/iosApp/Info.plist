@@ -10,5 +10,8 @@
 	<array>
 		<string>ar</string>
 	</array>
+	<!-- Compliance F7: only standard HTTPS/TLS from the OS, so no export-compliance question per upload. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
