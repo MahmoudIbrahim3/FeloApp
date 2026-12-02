@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -124,7 +125,10 @@ fun DailyLimitPicker(
     }
 }
 
-/** Five rounded color squares; the selected one has an ink border and shows [initial]. */
+/**
+ * Five rounded color squares, each showing the child's [initial] in white. The selected one has a
+ * navy border and a navy check badge on its top-end corner.
+ */
 @Composable
 fun AvatarColorPicker(
     selected: Long,
@@ -134,6 +138,7 @@ fun AvatarColorPicker(
     colors: List<Long> = AvatarColors.all,
 ) {
     val tokens = FeeloTheme.colors
+    val shape = FeeloTheme.shapes.cardSmall
     Row(
         modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -141,18 +146,35 @@ fun AvatarColorPicker(
         colors.forEachIndexed { index, argb ->
             val isSelected = argb == selected
             val description = stringResource(Res.string.ds_avatar_color, (index + 1).toString())
-            Box(
-                Modifier
-                    .size(56.dp)
-                    .clip(FeeloTheme.shapes.cardSmall)
-                    .background(Color(argb))
-                    .then(if (isSelected) Modifier.border(3.dp, tokens.ink, FeeloTheme.shapes.cardSmall) else Modifier)
-                    .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(argb) })
-                    .semantics { contentDescription = description },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isSelected && initial.isNotBlank()) {
-                    Text(text = initial, style = FeeloTheme.typography.titleLarge, color = tokens.ink)
+            // The badge sits outside the clipped tile, so the tile and the badge are siblings.
+            Box(Modifier.size(56.dp)) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .clip(shape)
+                        .background(Color(argb))
+                        .then(if (isSelected) Modifier.border(3.dp, tokens.ink, shape) else Modifier)
+                        .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(argb) })
+                        .semantics { contentDescription = description },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (initial.isNotBlank()) {
+                        Text(text = initial, style = FeeloTheme.typography.displayLarge, color = tokens.onPrimary)
+                    }
+                }
+                if (isSelected) {
+                    Box(
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            // Half outside the corner; offset follows the layout direction (left in RTL).
+                            .offset(x = 7.dp, y = (-7).dp)
+                            .size(22.dp)
+                            .background(tokens.ink, FeeloTheme.shapes.pill)
+                            .border(2.dp, tokens.background, FeeloTheme.shapes.pill),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(FeeloIcons.Check, contentDescription = null, tint = tokens.onPrimary, size = 12.dp)
+                    }
                 }
             }
         }
@@ -160,8 +182,8 @@ fun AvatarColorPicker(
 }
 
 /**
- * One row of the three age bands (ChildSetup.png shows the old 2×2 grid of four). Selected =
- * yellow fill with navy text.
+ * One row of the three age bands as pills. Selected = navy fill with white text (ChildSetup);
+ * the others are white with a border.
  */
 @Composable
 fun AgeBandPicker(
@@ -182,8 +204,9 @@ fun AgeBandPicker(
 @Composable
 private fun AgeBandOption(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val colors = FeeloTheme.colors
-    val shape = FeeloTheme.shapes.button
-    val background by animateColorAsState(if (selected) colors.accent else colors.surface, label = "ageBg")
+    val shape = FeeloTheme.shapes.pill
+    val background by animateColorAsState(if (selected) colors.ink else colors.surface, label = "ageBg")
+    val content by animateColorAsState(if (selected) colors.onDark else colors.ink, label = "ageText")
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier
@@ -201,11 +224,7 @@ private fun AgeBandOption(label: String, selected: Boolean, onClick: () -> Unit,
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            style = if (selected) FeeloTheme.typography.titleMedium else FeeloTheme.typography.bodyLarge,
-            color = colors.ink,
-        )
+        Text(text = label, style = FeeloTheme.typography.titleMedium, color = content)
     }
 }
 

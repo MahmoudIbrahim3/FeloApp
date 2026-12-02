@@ -40,11 +40,13 @@
     <string name="onb_consent_caption">بالموافقة إنت موافق على سياسة الخصوصية وشروط خدمة يوتيوب.</string>
     <string name="onb_child_title">مين هيتفرج؟</string>
     <string name="onb_child_subtitle">اسم دلع يكفي. مش محتاجين أي بيانات تانية.</string>
-    <string name="onb_child_name_label">اسم الطفل</string>
+    <string name="onb_child_name_label">اسم طفلك</string>
     <string name="onb_child_name_placeholder">مثلاً: عُمر</string>
-    <string name="onb_child_avatar_label">اختار صورة</string>
+    <string name="onb_child_avatar_label">اختار لون</string>
     <string name="onb_child_age_label">السن</string>
-    <string name="onb_child_age_hint">السن بيحدد الكوليكشنز اللي هتظهر.</string>
+    <string name="onb_child_age_hint">السن بيحدد الفيديوهات اللي هتظهر.</string>
+    <!-- %1$s = the nickname: "السن بيحدد الفيديوهات اللي هتظهر لعُمر." -->
+    <string name="onb_child_age_hint_named">السن بيحدد الفيديوهات اللي هتظهر ل%1$s.</string>
 
     <!-- Collections + limit (SetupCollections.png) -->
     <string name="onb_collections_title">يتفرج على إيه؟</string>

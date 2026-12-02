@@ -24,8 +24,8 @@ import com.mahmoud.feelo.core.designsystem.theme.FeeloTheme
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Onboarding progress: [total] segments, the first [current] filled from the start edge
- * (right in RTL). [current] is 1-based: on step 1 of 3 one segment is filled.
+ * Onboarding progress: [total] segments, the first [current] filled in the accent yellow from
+ * the start edge (right in RTL). [current] is 1-based: on step 1 of 3 one segment is filled.
  */
 @Composable
 fun StepProgress(
@@ -46,7 +46,7 @@ fun StepProgress(
     ) {
         repeat(total) { index ->
             val color by animateColorAsState(
-                if (index < current) colors.primary else colors.border,
+                if (index < current) colors.accent else colors.border,
                 label = "stepColor",
             )
             Box(

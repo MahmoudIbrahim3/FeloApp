@@ -56,6 +56,7 @@ import com.mahmoud.feelo.feature.onboarding.intro.IntroScreen
 import com.mahmoud.feelo.feature.onboarding.resources.Res
 import com.mahmoud.feelo.feature.onboarding.resources.onb_add_child_finish
 import com.mahmoud.feelo.feature.onboarding.resources.onb_child_age_hint
+import com.mahmoud.feelo.feature.onboarding.resources.onb_child_age_hint_named
 import com.mahmoud.feelo.feature.onboarding.resources.onb_child_age_label
 import com.mahmoud.feelo.feature.onboarding.resources.onb_child_avatar_label
 import com.mahmoud.feelo.feature.onboarding.resources.onb_child_name_label
@@ -221,8 +222,14 @@ fun ChildSetupScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) -> Uni
         Label(stringResource(Res.string.onb_child_age_label))
         AgeBandPicker(selected = state.ageBand, onSelect = { onEvent(OnboardingEvent.AgePicked(it)) })
         Spacer(Modifier.height(spacing.sm))
+        val name = state.nickname.trim()
         Text(
-            text = stringResource(Res.string.onb_child_age_hint),
+            // "السن بيحدد الفيديوهات اللي هتظهر لعُمر." once there is a name.
+            text = if (name.isEmpty()) {
+                stringResource(Res.string.onb_child_age_hint)
+            } else {
+                stringResource(Res.string.onb_child_age_hint_named, name)
+            },
             style = FeeloTheme.typography.bodyMedium,
             color = FeeloTheme.colors.muted,
         )
@@ -317,11 +324,11 @@ private fun Label(text: String) {
     Spacer(Modifier.height(FeeloTheme.spacing.sm))
 }
 
-/** Single-line nickname field (ChildSetup.png): primary border while focused. */
+/** Single-line nickname field (ChildSetup): fully rounded, primary border while focused. */
 @Composable
 private fun NicknameField(value: String, onValueChange: (String) -> Unit, placeholder: String, onDone: () -> Unit) {
     val colors = FeeloTheme.colors
-    val shape = FeeloTheme.shapes.cardSmall
+    val shape = FeeloTheme.shapes.pill
     var focused by remember { mutableStateOf(false) }
     BasicTextField(
         value = value,
@@ -339,7 +346,7 @@ private fun NicknameField(value: String, onValueChange: (String) -> Unit, placeh
                     .height(56.dp)
                     .background(colors.surface, shape)
                     .border(if (focused) 2.dp else 1.5.dp, if (focused) colors.primary else colors.border, shape)
-                    .padding(horizontal = FeeloTheme.spacing.md),
+                    .padding(horizontal = FeeloTheme.spacing.lg),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (value.isEmpty()) {
