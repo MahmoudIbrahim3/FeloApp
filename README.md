@@ -102,6 +102,10 @@ revenuecat.testStoreApiKey=test_...   # FEELO_RC_TEST_KEY, optional, debug build
 
 - No key: billing is off (`NoStoreBillingRepository`): the app stays on the free plan and the
   paywall says the subscription is not available. Tests and previews always run this way.
+- Release builds refuse to build without the keys: `bundleRelease` / `assembleRelease` need
+  `supabase.url` (`https://`), `supabase.publishableKey` (`sb_publishable_`, never `sb_secret_`)
+  and `revenuecat.androidApiKey` (`goog_`); the iOS Release framework (Xcode Archive) needs the
+  same Supabase values and `revenuecat.iosApiKey` (`appl_`). Task: `verifyReleaseKeys`.
 - The Test Store key wins in debug builds. Remove it to test against the real sandboxes.
 - Privacy: anonymous RevenueCat user only; no attributes, device ids or integrations; store
   in-app messages and App Store promoted purchases are off (every purchase starts from the
