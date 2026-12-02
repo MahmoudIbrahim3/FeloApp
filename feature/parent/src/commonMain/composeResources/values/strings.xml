@@ -82,7 +82,7 @@
     <string name="act_chart_day">%1$s %2$s</string>
     <string name="act_list_separator">،</string>
     <string name="act_today_title">اتفرج على إيه النهارده</string>
-    <string name="act_today_attribution">%1$s · الصور من YouTube</string>
+    <string name="act_today_attribution">%1$s · الصور من يوتيوب</string>
     <string name="act_today_empty">لسه متفرجش على حاجة النهارده.</string>
     <string name="act_row_meta">%1$s · %2$s</string>
     <string name="act_not_finished">لسه مخلصش</string>
@@ -163,12 +163,12 @@
     <string name="about_summary_no_tracking">مفيش حسابات، ولا إعلانات ولا تتبع مننا.</string>
     <string name="about_summary_on_device">أسامي ولادك وإعداداتهم واللي اتفرجوا عليه بيفضلوا على الجهاز ده بس.</string>
     <string name="about_summary_network">التطبيق بينزّل قايمة الفيديوهات بس، ولو خبّيت فيديو بيبعتلنا رقمه من غير أي حاجة تعرّف بيك.</string>
-    <string name="about_summary_youtube">الفيديوهات بتشتغل في مشغّل YouTube الرسمي، في وضع الخصوصية المحسّن.</string>
+    <string name="about_summary_youtube">الفيديوهات بتشتغل في مشغّل يوتيوب الرسمي، في وضع الخصوصية المحسّن.</string>
     <string name="about_links_title">الشروط والسياسات</string>
     <string name="about_privacy">سياسة الخصوصية</string>
     <string name="about_terms">شروط الاستخدام</string>
-    <string name="about_youtube_terms">شروط خدمة YouTube</string>
-    <string name="about_google_privacy">سياسة خصوصية Google</string>
+    <string name="about_youtube_terms">شروط خدمة يوتيوب</string>
+    <string name="about_google_privacy">سياسة خصوصية جوجل</string>
     <string name="about_contact">تواصل معانا</string>
     <string name="about_version">فيلو · الإصدار %1$s</string>
 </resources>

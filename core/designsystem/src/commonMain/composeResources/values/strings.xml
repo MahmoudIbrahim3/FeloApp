@@ -61,11 +61,11 @@
     <string name="showcase_plan_monthly">شهري</string>
     <string name="showcase_plan_monthly_price">1.500 د.ك</string>
     <!-- Consent (onboarding step and paywall) -->
-    <string name="ds_consent_intro">فيلو مش بيجمع أي بيانات عن ولادك، ومفيش تتبع ولا إعلانات مننا. بس فيه خدمتين لازم تعرفهم:</string>
-    <string name="ds_consent_youtube_title">الفيديوهات من YouTube</string>
-    <string name="ds_consent_youtube_body">الفيديوهات بتشتغل في مشغّل YouTube الرسمي، وجوجل بتستقبل بيانات الجهاز العادية اللي أي متصفح بيبعتها. YouTube ممكن يعرض إعلاناته جوه المشغّل.</string>
+    <string name="ds_consent_intro">فيلو مش بيجمع أي بيانات عن أبنائك، ومفيش تتبع ولا إعلانات مننا. بس فيه خدمتين لازم تعرفهم:</string>
+    <string name="ds_consent_youtube_title">الفيديوهات من يوتيوب</string>
+    <string name="ds_consent_youtube_body">الفيديوهات بتشتغل في مشغّل يوتيوب الرسمي، وجوجل بتستقبل بيانات الجهاز العادية اللي أي متصفح بيبعتها. يوتيوب ممكن يعرض إعلاناته جوه المشغّل.</string>
     <string name="ds_consent_store_title">الاشتراك عن طريق المتجر</string>
-    <string name="ds_consent_store_body">لو اشتركت، الدفع بيتم عن طريق Apple أو Google، وRevenueCat بيتأكد من الاشتراك برقم عشوائي مالوش علاقة بيك. مش بنبعتلهم أي حاجة عن ولادك.</string>
+    <string name="ds_consent_store_body">لو اشتركت، الدفع بيتم من متجر التطبيقات على موبايلك. وبنستخدم خدمة اسمها RevenueCat علشان نعرف إن اشتراكك شغال، برقم عشوائي من غير اسمك أو إيميلك، ومش بنبعتلها أي حاجة عن ولادك.</string>
     <string name="ds_consent_privacy">سياسة الخصوصية</string>
-    <string name="ds_consent_youtube_terms">شروط خدمة YouTube</string>
+    <string name="ds_consent_youtube_terms">شروط خدمة يوتيوب</string>
 </resources>
