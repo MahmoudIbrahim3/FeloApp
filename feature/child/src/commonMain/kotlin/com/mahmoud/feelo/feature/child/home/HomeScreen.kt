@@ -307,7 +307,7 @@ private fun HomeHeader(
 
 /**
  * Today's quota under the greeting. Videos: one dot per allowed video (watched = yellow, the rest
- * hollow rings, filling from the start side), then "فاضل 7". Minutes: "فاضل 12 دقيقة" (a minutes
+ * hollow rings, filling from the start side), then "فاضل 7" (no label once all are watched). Minutes: "فاضل 12 دقيقة" (a minutes
  * limit has no countable steps). Screen readers hear one sentence: "فاضل 7 فيديوهات من 10".
  */
 @Composable
@@ -329,19 +329,18 @@ private fun QuotaRow(quota: DailyQuota) {
                     quota.total.toString(),
                 ),
             )
-            Spacer(Modifier.width(FeeloTheme.spacing.xs))
-            Text(
-                text = if (quota.isReached) {
-                    stringResource(Res.string.child_quota_none)
-                } else {
-                    stringResource(Res.string.child_quota_left_short, left.toString())
-                },
-                style = FeeloTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = colors.muted,
-                maxLines = 1,
-                // The dots already say it for screen readers.
-                modifier = Modifier.clearAndSetSemantics { },
-            )
+            // "فاضل 7" only while videos are left; once they're all watched, the full dots say it.
+            if (!quota.isReached) {
+                Spacer(Modifier.width(FeeloTheme.spacing.xs))
+                Text(
+                    text = stringResource(Res.string.child_quota_left_short, left.toString()),
+                    style = FeeloTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = colors.muted,
+                    maxLines = 1,
+                    // The dots already say it for screen readers.
+                    modifier = Modifier.clearAndSetSemantics { },
+                )
+            }
         }
         QuotaUnit.Seconds -> {
             val minutesLeft = (quota.remaining / 60).coerceAtLeast(1)
