@@ -35,7 +35,9 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Compliance F1: R8 shrinking and obfuscation. Keep rules: proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
