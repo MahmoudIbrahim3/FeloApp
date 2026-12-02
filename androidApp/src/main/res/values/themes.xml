@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compliance F6: the window shows the app background (#F4F7FB) while Compose starts, instead
+         of plain white. Android 12+ adds the system splash in values-v31. -->
+    <style name="Theme.Feelo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/feelo_launch_background</item>
+    </style>
+
+    <color name="feelo_launch_background">#F4F7FB</color>
+</resources>

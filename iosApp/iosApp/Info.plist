@@ -13,5 +13,13 @@
 	<!-- Compliance F7: only standard HTTPS/TLS from the OS, so no export-compliance question per upload. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Compliance F6: background #F4F7FB with the app icon (Assets: LaunchBackground, LaunchLogo). -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+	</dict>
 </dict>
 </plist>
