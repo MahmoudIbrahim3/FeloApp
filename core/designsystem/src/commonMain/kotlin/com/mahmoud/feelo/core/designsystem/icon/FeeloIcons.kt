@@ -23,6 +23,7 @@ import com.mahmoud.feelo.core.designsystem.resources.ic_play_filled
 import com.mahmoud.feelo.core.designsystem.resources.ic_plus
 import com.mahmoud.feelo.core.designsystem.resources.ic_rotate_ccw
 import com.mahmoud.feelo.core.designsystem.resources.ic_star
+import com.mahmoud.feelo.core.designsystem.resources.ic_star_filled
 import com.mahmoud.feelo.core.designsystem.resources.ic_timer
 import com.mahmoud.feelo.core.designsystem.resources.ic_x
 import org.jetbrains.compose.resources.DrawableResource
@@ -54,6 +55,7 @@ object FeeloIcons {
     /** PIN pad backspace; the pad is always LTR so this never mirrors. */
     val Backspace = FeeloIcon(Res.drawable.ic_delete)
     val Star = FeeloIcon(Res.drawable.ic_star)
+    val StarFilled = FeeloIcon(Res.drawable.ic_star_filled)
     val Timer = FeeloIcon(Res.drawable.ic_timer)
     val Chart = FeeloIcon(Res.drawable.ic_chart_column)
     val Info = FeeloIcon(Res.drawable.ic_info)

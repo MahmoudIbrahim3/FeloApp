@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mahmoud.feelo.core.domain.repository.CatalogRepository
 import com.mahmoud.feelo.core.domain.repository.FavoritesRepository
 import com.mahmoud.feelo.core.domain.repository.NetworkMonitor
+import com.mahmoud.feelo.core.domain.repository.ProfileRepository
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetFavoritesUseCase
@@ -122,7 +123,9 @@ fun rememberDoneTodayViewModel(childId: String): DoneTodayViewModel {
     return viewModel(
         key = "done/$childId",
         factory = viewModelFactory {
-            initializer { DoneTodayViewModel(childId, koin.get<GetDailyQuotaUseCase>()) }
+            initializer {
+                DoneTodayViewModel(childId, koin.get<GetDailyQuotaUseCase>(), koin.get<ProfileRepository>())
+            }
         },
     )
 }

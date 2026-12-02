@@ -55,7 +55,7 @@ data class FeeloColors(
 )
 
 /**
- * Colors used only inside onboarding illustrations (vectors), never for UI roles.
+ * Colors used only inside illustrations (onboarding vectors, DoneToday confetti), never for UI roles.
  * The yellows of the illustrations reuse [FeeloColors.accent] and [FeeloColors.accentSoft].
  */
 object IllustrationPalette {
@@ -67,6 +67,11 @@ object IllustrationPalette {
     val yellowMid = Color(0xFFFFDD8A)
     val cardLine = Color(0xFFEDE5D3)
     val ringTrack = Color(0xFFF1E6CE)
+
+    /** DoneToday confetti (with [purple]). */
+    val confettiBlue = Color(0xFF7EC3F0)
+    val confettiRed = Color(0xFFE2604A)
+    val confettiGreen = Color(0xFF3DAA6E)
 
     /** The app icon's purple (`feelo_logo.xml`): only behind the elephant on intro page 1. */
     val logoPurple = Color(0xFF7A61D9)

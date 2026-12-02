@@ -58,8 +58,9 @@ import org.jetbrains.compose.resources.stringResource
  * Fill color of a [PrimaryButton]. Text on yellow is always navy, never white.
  * - [Primary]: yellow `accent` (every main call to action).
  * - [Soft]: light yellow `accentSoft` (the +1 / +3 grants).
+ * - [Ink]: navy with white text (DoneToday's "ارجع للرئيسية", on the yellow celebration).
  */
-enum class PrimaryButtonTone { Primary, Soft }
+enum class PrimaryButtonTone { Primary, Soft, Ink }
 
 /**
  * Main call to action. 56dp tall (primary child action size).
@@ -80,6 +81,7 @@ fun PrimaryButton(
     val (background, content) = when (tone) {
         PrimaryButtonTone.Primary -> colors.accent to colors.onAccent
         PrimaryButtonTone.Soft -> colors.accentSoft to colors.onAccent
+        PrimaryButtonTone.Ink -> colors.ink to colors.onDark
     }
     ButtonFrame(
         onClick = onClick,

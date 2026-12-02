@@ -75,8 +75,20 @@
     <string name="child_upnext_home">ارجع للرئيسية</string>
 
     <!-- DoneToday -->
-    <string name="child_done_title">برافو يا بطل!</string>
-    <string name="child_done_subtitle">خلصت فيديوهات النهارده</string>
+    <string name="child_done_title">برافو يا %1$s!</string>
+    <!-- Only if the profile has no nickname. -->
+    <string name="child_done_title_no_name">برافو يا بطل!</string>
+    <string name="child_done_subtitle">خلّصت فيديوهات النهارده</string>
+    <string name="child_done_subtitle_time">خلّصت وقت النهارده</string>
+    <!-- The all-filled dots, for screen readers. %1$s = today's limit. -->
+    <plurals name="child_done_watched">
+        <item quantity="zero">اتفرجت على %1$s فيديو</item>
+        <item quantity="one">اتفرجت على فيديو واحد</item>
+        <item quantity="two">اتفرجت على فيديوهين</item>
+        <item quantity="few">اتفرجت على %1$s فيديوهات</item>
+        <item quantity="many">اتفرجت على %1$s فيديو</item>
+        <item quantity="other">اتفرجت على %1$s فيديو</item>
+    </plurals>
     <string name="child_done_next">نتقابل بكرة بفيديوهات جديدة</string>
     <string name="child_done_home">ارجع للرئيسية</string>
     <string name="child_done_ask_parent">عايز تكمّل؟ اسأل بابا أو ماما</string>
