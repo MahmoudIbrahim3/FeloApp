@@ -20,7 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mahmoud.feelo.core.designsystem.component.IconButtonLarge
 import com.mahmoud.feelo.core.designsystem.component.IconButtonTone
 import com.mahmoud.feelo.core.designsystem.component.StepProgress
@@ -78,11 +80,11 @@ internal fun SetupScaffold(
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = stringResource(Res.string.onb_step_of, step.toString(), totalSteps.toString()),
-                    style = FeeloTheme.typography.bodyMedium,
+                    style = FeeloTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                     color = colors.muted,
                 )
             }
-            Spacer(Modifier.height(spacing.lg))
+            Spacer(Modifier.height(spacing.md))
             StepProgress(current = step, total = totalSteps)
             Column(
                 Modifier
@@ -91,9 +93,13 @@ internal fun SetupScaffold(
                     .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
             ) {
                 Spacer(Modifier.height(spacing.xl))
-                Text(text = title, style = FeeloTheme.typography.displayMedium, color = colors.ink)
+                Text(
+                    text = title,
+                    style = FeeloTheme.typography.displayMedium.copy(fontSize = 30.sp, lineHeight = 42.sp),
+                    color = colors.ink,
+                )
                 Spacer(Modifier.height(spacing.xs))
-                Text(text = subtitle, style = FeeloTheme.typography.bodyLarge, color = colors.muted)
+                Text(text = subtitle, style = FeeloTheme.typography.bodyMedium, color = colors.muted)
                 Spacer(Modifier.height(spacing.xl))
                 content()
             }

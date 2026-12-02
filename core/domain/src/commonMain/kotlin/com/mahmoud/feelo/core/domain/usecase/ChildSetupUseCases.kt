@@ -33,7 +33,7 @@ fun isValidNickname(nickname: String): Boolean = nickname.trim().length in 1..NI
 /** The daily-limit choices offered in onboarding and on the dashboard. */
 object DailyLimitOptions {
     val videos: List<Int> = listOf(3, 5, 10)
-    val minutes: List<Int> = listOf(15, 30, 45, 60)
+    val minutes: List<Int> = listOf(15, 30, 45, 60, 120)
     val defaultLimit: DailyLimit = DailyLimit.Videos(3)
     const val DEFAULT_MINUTES: Int = 30
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mahmoud.feelo.core.designsystem.icon.FeeloIcons
@@ -40,6 +41,7 @@ import com.mahmoud.feelo.core.designsystem.resources.ds_age_years
 import com.mahmoud.feelo.core.designsystem.resources.ds_age_years_ten_plus
 import com.mahmoud.feelo.core.designsystem.resources.ds_avatar_color
 import com.mahmoud.feelo.core.designsystem.resources.ds_by_time
+import com.mahmoud.feelo.core.designsystem.resources.ds_hours_short
 import com.mahmoud.feelo.core.designsystem.resources.ds_minutes_short
 import com.mahmoud.feelo.core.designsystem.resources.showcase_child_1
 import com.mahmoud.feelo.core.designsystem.resources.showcase_glyph_letters
@@ -85,7 +87,8 @@ fun ageBandRange(band: AgeBand): String {
 
 /**
  * Daily limit: 3 / 5 / 10 videos or "بالوقت". Choosing بالوقت shows a second row of minute
- * options. Used in onboarding (SetupCollections.png) and on the dashboard (Parent.png).
+ * options, labelled "15 د" and, for whole hours, "1 س" / "2 س". Used in onboarding
+ * (SetupCollections.png) and on the dashboard (Parent.png).
  */
 @Composable
 fun DailyLimitPicker(
@@ -117,13 +120,24 @@ fun DailyLimitPicker(
         )
         if (limit is DailyLimit.Minutes) {
             SegmentedControl(
-                options = minuteOptions.map { stringResource(Res.string.ds_minutes_short, it.toString()) },
+                options = minuteOptions.map { minuteOptionLabel(it) },
                 selectedIndex = minuteOptions.indexOf(limit.minutes),
                 onSelect = { index -> onChange(DailyLimit.Minutes(minuteOptions[index])) },
             )
         }
     }
 }
+
+/** "15 د", or "1 س" / "2 س" for whole hours. */
+@Composable
+private fun minuteOptionLabel(minutes: Int): String =
+    if (minutes >= MINUTES_PER_HOUR && minutes % MINUTES_PER_HOUR == 0) {
+        stringResource(Res.string.ds_hours_short, (minutes / MINUTES_PER_HOUR).toString())
+    } else {
+        stringResource(Res.string.ds_minutes_short, minutes.toString())
+    }
+
+private const val MINUTES_PER_HOUR = 60
 
 /**
  * Five rounded color squares, each showing the child's [initial] in white. The selected one has a
@@ -229,9 +243,8 @@ private fun AgeBandOption(label: String, selected: Boolean, onClick: () -> Unit,
 }
 
 /**
- * A collection to switch on or off during setup (SetupCollections.png): cover color with a navy
- * border and a yellow check when on (a yellow border would vanish on the light covers), white
- * with an empty ring when off.
+ * A collection to switch on or off during setup (step 4): always on its own cover color, name in
+ * ink. On = navy 3dp border and a yellow check; off = a thin border and an empty white ring.
  */
 @Composable
 fun CollectionPickCard(
@@ -242,34 +255,38 @@ fun CollectionPickCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = FeeloTheme.colors
-    val shape = FeeloTheme.shapes.card
-    val on = selected
-    val background by animateColorAsState(if (on) Color(style.bg) else colors.surface, label = "pickBg")
+    val shape = FeeloTheme.shapes.cardSmall
     Row(
         modifier
             .height(72.dp)
             .clip(shape)
-            .background(background)
-            .then(if (on) Modifier.border(3.dp, colors.ink, shape) else Modifier)
-            .toggleable(value = on, role = Role.Checkbox, onValueChange = onToggle)
+            .background(Color(style.bg))
+            .border(if (selected) 3.dp else 1.5.dp, if (selected) colors.ink else colors.border, shape)
+            .toggleable(value = selected, role = Role.Checkbox, onValueChange = onToggle)
             .padding(horizontal = FeeloTheme.spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
-            style = FeeloTheme.typography.titleMedium,
-            color = if (on) colors.ink else colors.muted,
+            style = FeeloTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+            color = colors.ink,
             maxLines = 1,
             modifier = Modifier.weight(1f),
         )
-        when {
-            on -> Box(
+        if (selected) {
+            Box(
                 Modifier.size(24.dp).background(colors.accent, FeeloTheme.shapes.pill),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(FeeloIcons.Check, contentDescription = null, tint = colors.onAccent, size = 16.dp)
             }
-            else -> Box(Modifier.size(24.dp).border(2.dp, colors.border, FeeloTheme.shapes.pill))
+        } else {
+            Box(
+                Modifier
+                    .size(24.dp)
+                    .background(colors.surface, FeeloTheme.shapes.pill)
+                    .border(1.5.dp, colors.border, FeeloTheme.shapes.pill),
+            )
         }
     }
 }
@@ -301,7 +318,7 @@ fun SetupControlsShowcase() {
     var band by remember { mutableStateOf<AgeBand?>(AgeBand.A6_8) }
     var letters by remember { mutableStateOf(true) }
     ShowcaseColumn {
-        DailyLimitPicker(limit, { limit = it }, listOf(3, 5, 10), listOf(15, 30, 45, 60), 30)
+        DailyLimitPicker(limit, { limit = it }, listOf(3, 5, 10), listOf(15, 30, 45, 60, 120), 30)
         AvatarColorPicker(color, { color = it }, initial = stringResource(Res.string.showcase_child_1).take(1))
         AgeBandPicker(band, { band = it })
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

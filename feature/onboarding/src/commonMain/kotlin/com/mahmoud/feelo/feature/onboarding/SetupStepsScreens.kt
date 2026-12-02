@@ -28,10 +28,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mahmoud.feelo.core.designsystem.component.AgeBandPicker
 import com.mahmoud.feelo.core.designsystem.component.AvatarColorPicker
 import com.mahmoud.feelo.core.designsystem.component.CollectionPickCard
@@ -246,7 +248,11 @@ fun SetupCollectionsScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) 
         step = state.collectionsStep,
         totalSteps = state.totalSteps,
         title = stringResource(Res.string.onb_collections_title),
-        subtitle = stringResource(Res.string.onb_collections_subtitle, state.ageBand?.let(::ageBandRange).orEmpty()),
+        subtitle = stringResource(
+            Res.string.onb_collections_subtitle,
+            state.nickname.trim(),
+            state.ageBand?.let(::ageBandRange).orEmpty(),
+        ),
         onBack = { onEvent(OnboardingEvent.BackClicked) },
         modifier = modifier,
         bottom = {
@@ -259,11 +265,12 @@ fun SetupCollectionsScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) 
                 enabled = state.canFinish,
                 icon = if (firstRun) FeeloIcons.Lock else FeeloIcons.Plus,
                 modifier = Modifier.fillMaxWidth(),
+                shape = FeeloTheme.shapes.card,
             )
             if (firstRun) {
                 Text(
                     text = stringResource(Res.string.onb_finish_caption),
-                    style = FeeloTheme.typography.bodyMedium,
+                    style = FeeloTheme.typography.bodySmall,
                     color = colors.muted,
                     textAlign = TextAlign.Center,
                 )
@@ -294,7 +301,7 @@ fun SetupCollectionsScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(Res.string.onb_limit_title),
-                style = FeeloTheme.typography.titleMedium,
+                style = FeeloTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold),
                 color = colors.ink,
                 modifier = Modifier.weight(1f),
             )
@@ -302,7 +309,7 @@ fun SetupCollectionsScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) 
                 text = stringResource(
                     if (state.limit is DailyLimit.Minutes) Res.string.onb_limit_minutes_caption else Res.string.onb_limit_videos_caption,
                 ),
-                style = FeeloTheme.typography.bodyMedium,
+                style = FeeloTheme.typography.bodySmall,
                 color = colors.muted,
             )
         }

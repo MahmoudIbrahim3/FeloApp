@@ -50,7 +50,8 @@
 
     <!-- Collections + limit (SetupCollections.png) -->
     <string name="onb_collections_title">يتفرج على إيه؟</string>
-    <string name="onb_collections_subtitle">دي الكوليكشنز المناسبة لسن %1$s. تقدر تغيرها بعدين.</string>
+    <!-- %1$s = the child's nickname, %2$s = the age band ("6–8"). -->
+    <string name="onb_collections_subtitle">اخترنا ل%1$s المناسب لسن %2$s. تقدر تغيّره بعدين.</string>
     <string name="onb_collections_empty">مفيش كوليكشنز للسن ده دلوقتي.</string>
     <string name="onb_limit_title">الحد اليومي</string>
     <string name="onb_limit_videos_caption">عدد الفيديوهات في اليوم</string>
