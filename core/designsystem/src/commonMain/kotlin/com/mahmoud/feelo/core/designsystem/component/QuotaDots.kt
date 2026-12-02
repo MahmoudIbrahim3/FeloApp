@@ -15,9 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mahmoud.feelo.core.designsystem.preview.FeeloPreview
 import com.mahmoud.feelo.core.designsystem.preview.DarkShowcasePanel
 import com.mahmoud.feelo.core.designsystem.preview.ShowcaseColumn
@@ -46,6 +49,7 @@ fun QuotaDots(
     hollowEmpty: Boolean = false,
     usedDotSize: Dp = dotSize,
     accessibilityLabel: String? = null,
+    gap: Dp = dotSize * 0.5f,
 ) {
     val colors = FeeloTheme.colors
     val empty = when (tone) {
@@ -55,7 +59,7 @@ fun QuotaDots(
     val description = accessibilityLabel ?: stringResource(Res.string.ds_quota_of, used.toString(), total.toString())
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(dotSize * 0.5f),
+        horizontalArrangement = Arrangement.spacedBy(gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(total.coerceAtLeast(0)) { index ->
@@ -79,9 +83,11 @@ fun QuotaDots(
 }
 
 /**
- * Quota pill: dots on the start side, then a label ("2 من 3" by default, or e.g. "فاضلك فيديو واحد").
- * [showDots] = false keeps only the label (a minutes limit, where [used] and [total] are not
- * countable steps). Informational only (not clickable).
+ * Quota pill (Up Next): the label first ("فاضلك فيديوهين"), then one dot per allowed video,
+ * watched ones filled from the start side. Dots only for a video limit of at most
+ * [MAX_PILL_DOTS] ([showDots] = false for a minutes limit). It wraps its content and never cuts
+ * the label. Screen readers hear [accessibilityLabel] (e.g. "فاضلك فيديوهين من 6") once.
+ * Informational only (not clickable).
  */
 @Composable
 fun QuotaPill(
@@ -91,6 +97,7 @@ fun QuotaPill(
     label: String = stringResource(Res.string.ds_quota_of, used.toString(), total.toString()),
     tone: SurfaceTone = SurfaceTone.Light,
     showDots: Boolean = true,
+    accessibilityLabel: String = label,
 ) {
     val colors = FeeloTheme.colors
     val shape = FeeloTheme.shapes.pill
@@ -99,21 +106,26 @@ fun QuotaPill(
             .then(if (tone == SurfaceTone.Light) Modifier.softShadow(shape) else Modifier)
             .background(if (tone == SurfaceTone.Light) colors.surface else colors.darkSurface, shape)
             .heightIn(min = 40.dp)
-            .padding(horizontal = FeeloTheme.spacing.md),
+            .padding(horizontal = FeeloTheme.spacing.md)
+            .clearAndSetSemantics { contentDescription = accessibilityLabel },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showDots) {
-            QuotaDots(used = used, total = total, tone = tone)
-            Spacer(Modifier.width(FeeloTheme.spacing.xs))
-        }
         Text(
             text = label,
-            style = FeeloTheme.typography.titleSmall,
+            style = FeeloTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold),
             color = if (tone == SurfaceTone.Light) colors.ink else colors.onDark,
             maxLines = 1,
+            overflow = TextOverflow.Visible,
         )
+        if (showDots && total in 1..MAX_PILL_DOTS) {
+            Spacer(Modifier.width(FeeloTheme.spacing.sm))
+            QuotaDots(used = used, total = total, tone = tone, dotSize = 11.dp, gap = 5.dp)
+        }
     }
 }
+
+/** Above this many videos the pill shows only its label. */
+const val MAX_PILL_DOTS = 10
 
 // region Showcase
 

@@ -30,6 +30,8 @@ sealed interface UpNextUiState {
         val primaryCollectionTitle: String?,
         val tagPicks: TagPicks?,
         val quota: DailyQuota,
+        /** Collection titles by id, for the name under each suggestion. */
+        val collectionTitles: Map<String, String> = emptyMap(),
     ) : UpNextUiState
 }
 
@@ -100,6 +102,7 @@ class UpNextViewModel(
             },
             tagPicks = choices.tagPicks,
             quota = quota,
+            collectionTitles = collections.associate { it.id to it.titleAr },
         )
     }
 }

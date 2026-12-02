@@ -5,45 +5,54 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mahmoud.feelo.core.designsystem.component.DarkSystemBars
 import com.mahmoud.feelo.core.designsystem.component.Icon
 import com.mahmoud.feelo.core.designsystem.component.IconButtonLarge
 import com.mahmoud.feelo.core.designsystem.component.IconButtonTone
 import com.mahmoud.feelo.core.designsystem.component.QuotaPill
 import com.mahmoud.feelo.core.designsystem.component.Text
-import com.mahmoud.feelo.core.designsystem.component.VideoCard
 import com.mahmoud.feelo.core.designsystem.component.VideoThumbnail
 import com.mahmoud.feelo.core.designsystem.icon.FeeloIcons
+import com.mahmoud.feelo.core.designsystem.text.formatDuration
 import com.mahmoud.feelo.core.designsystem.theme.FeeloTheme
-import com.mahmoud.feelo.core.designsystem.theme.CoverPalettes
 import com.mahmoud.feelo.core.designsystem.theme.SurfaceTone
 import com.mahmoud.feelo.core.model.QuotaUnit
 import com.mahmoud.feelo.core.model.Video
 import com.mahmoud.feelo.feature.child.common.DarkOutlineButton
+import com.mahmoud.feelo.feature.child.common.remainingDescription
 import com.mahmoud.feelo.feature.child.common.remainingLabel
 import com.mahmoud.feelo.feature.child.resources.Res
 import com.mahmoud.feelo.feature.child.resources.child_back
+import com.mahmoud.feelo.feature.child.resources.child_home_card_description
+import com.mahmoud.feelo.feature.child.resources.child_home_card_description_no_collection
 import com.mahmoud.feelo.feature.child.resources.child_loading
 import com.mahmoud.feelo.feature.child.resources.child_upnext_finished
 import com.mahmoud.feelo.feature.child.resources.child_upnext_home
@@ -75,31 +84,36 @@ fun UpNextScreen(
     // Dark background: light status / navigation bar icons while this screen shows.
     DarkSystemBars()
     val colors = FeeloTheme.colors
+    val spacing = FeeloTheme.spacing
     Column(
         modifier
             .fillMaxSize()
             .background(colors.darkBackground)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = FeeloTheme.spacing.gutter, vertical = FeeloTheme.spacing.md),
-        verticalArrangement = Arrangement.spacedBy(FeeloTheme.spacing.lg),
+            .verticalScroll(rememberScrollState())
+            .padding(start = spacing.gutter, end = spacing.gutter, top = spacing.md, bottom = spacing.xl),
     ) {
         when (state) {
             UpNextUiState.Loading -> Text(
                 text = stringResource(Res.string.child_loading),
                 style = FeeloTheme.typography.bodyLarge,
-                color = colors.onDarkMuted,
+                color = colors.onDarkSecondary,
             )
             is UpNextUiState.Ready -> UpNextBody(state, onEvent)
         }
     }
 }
 
+/**
+ * Top bar (close + quota pill), the video that just finished with "تاني", the heading, the next
+ * video in the same collection, then up to two picks by shared tag. Scrolls; the home button
+ * ends the list.
+ */
 @Composable
-// ColumnScope: lays out directly in UpNextScreen's Column, so the bottom Spacer can push the home button down.
-private fun ColumnScope.UpNextBody(state: UpNextUiState.Ready, onEvent: (UpNextEvent) -> Unit) {
+private fun UpNextBody(state: UpNextUiState.Ready, onEvent: (UpNextEvent) -> Unit) {
     val colors = FeeloTheme.colors
-    val finished = state.finished
+    val spacing = FeeloTheme.spacing
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButtonLarge(
@@ -108,6 +122,7 @@ private fun ColumnScope.UpNextBody(state: UpNextUiState.Ready, onEvent: (UpNextE
             onClick = { onEvent(UpNextEvent.HomeClicked) },
             tone = IconButtonTone.OnDark,
             compact = true,
+            iconSize = 20.dp,
         )
         Spacer(Modifier.weight(1f))
         QuotaPill(
@@ -115,20 +130,24 @@ private fun ColumnScope.UpNextBody(state: UpNextUiState.Ready, onEvent: (UpNextE
             total = state.quota.total,
             label = remainingLabel(state.quota),
             tone = SurfaceTone.Dark,
-            // A minutes limit counts seconds: one dot per second would overflow the screen.
+            // A minutes limit counts seconds: no countable dots, the text says it.
             showDots = state.quota.unit == QuotaUnit.Videos,
+            accessibilityLabel = remainingDescription(state.quota),
         )
     }
 
-    if (finished != null) {
-        FinishedRow(finished, onReplay = { onEvent(UpNextEvent.ReplayClicked) })
+    state.finished?.let { finished ->
+        Spacer(Modifier.height(spacing.md))
+        FinishedCard(finished, onReplay = { onEvent(UpNextEvent.ReplayClicked) })
     }
 
+    Spacer(Modifier.height(spacing.xl))
     Text(
         text = stringResource(Res.string.child_upnext_title),
         style = FeeloTheme.typography.displayMedium,
         color = colors.onDark,
     )
+    Spacer(Modifier.height(spacing.lg))
 
     state.primary?.let { primary ->
         PrimaryChoice(
@@ -139,28 +158,32 @@ private fun ColumnScope.UpNextBody(state: UpNextUiState.Ready, onEvent: (UpNextE
     }
 
     state.tagPicks?.let { picks ->
-        Column(verticalArrangement = Arrangement.spacedBy(FeeloTheme.spacing.sm)) {
-            Text(
-                text = stringResource(Res.string.child_upnext_tag, picks.tag),
-                style = FeeloTheme.typography.titleSmall,
-                color = colors.onDarkMuted,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(FeeloTheme.spacing.md)) {
-                picks.videos.forEach { video ->
-                    VideoCard(
-                        title = video.titleAr,
-                        thumbnailUrl = video.thumbnailUrl,
-                        durationSec = video.durationSec,
-                        onClick = { onEvent(UpNextEvent.ChoiceClicked(video.youtubeId)) },
-                        modifier = Modifier.weight(1f),
-                    )
+        Spacer(Modifier.height(spacing.xl))
+        Text(
+            text = stringResource(Res.string.child_upnext_tag, picks.tag),
+            style = FeeloTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold),
+            color = colors.onDarkSecondary,
+        )
+        Spacer(Modifier.height(spacing.md))
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+            picks.videos.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                    row.forEach { video ->
+                        SuggestionCard(
+                            video = video,
+                            collectionName = state.collectionTitles[video.collectionId],
+                            onClick = { onEvent(UpNextEvent.ChoiceClicked(video.youtubeId)) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    // One suggestion keeps its column width; the other column stays empty.
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
     }
 
-    Spacer(Modifier.weight(1f))
-
+    Spacer(Modifier.height(spacing.xl))
     DarkOutlineButton(
         text = stringResource(Res.string.child_upnext_home),
         onClick = { onEvent(UpNextEvent.HomeClicked) },
@@ -168,68 +191,74 @@ private fun ColumnScope.UpNextBody(state: UpNextUiState.Ready, onEvent: (UpNextE
     )
 }
 
-/** "خلصته!" with the video that just finished and the free "تاني" replay. */
+/** "خلّصته!" with the video that just finished and the free "تاني" replay. */
 @Composable
-private fun FinishedRow(video: Video, onReplay: () -> Unit) {
+private fun FinishedCard(video: Video, onReplay: () -> Unit) {
     val colors = FeeloTheme.colors
+    val spacing = FeeloTheme.spacing
+    val textStyle = FeeloTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
     Row(
         Modifier
             .fillMaxWidth()
             .background(colors.darkSurface, FeeloTheme.shapes.card)
-            .padding(FeeloTheme.spacing.md),
+            .padding(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         VideoThumbnail(
             thumbnailUrl = video.thumbnailUrl,
             durationSec = null,
+            shape = FeeloTheme.shapes.thumbnail,
             modifier = Modifier.width(96.dp).aspectRatio(16f / 10f),
         )
-        Spacer(Modifier.width(FeeloTheme.spacing.md))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FeeloTheme.spacing.xxs)) {
+        Spacer(Modifier.width(spacing.sm))
+        Column(Modifier.weight(1f)) {
             Text(
                 text = stringResource(Res.string.child_upnext_finished),
-                style = FeeloTheme.typography.labelLarge,
-                color = Color(0xFFA8E6BF),
+                style = textStyle,
+                color = colors.successOnDark,
             )
             Text(
                 text = video.titleAr,
-                style = FeeloTheme.typography.titleSmall,
+                style = textStyle,
                 color = colors.onDark,
-                maxLines = 2,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        Spacer(Modifier.width(FeeloTheme.spacing.md))
+        Spacer(Modifier.width(spacing.sm))
         Row(
             Modifier
-                .background(colors.darkSurfaceHigh, FeeloTheme.shapes.button)
-                .clickable(onClick = onReplay)
                 .defaultMinSize(minHeight = FeeloTheme.sizes.minTouchTarget)
-                .padding(horizontal = FeeloTheme.spacing.md),
+                .clip(FeeloTheme.shapes.button)
+                .background(colors.darkSurfaceHigh)
+                .clickable(role = Role.Button, onClick = onReplay)
+                .padding(horizontal = spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon = FeeloIcons.Replay, contentDescription = null, tint = colors.onDark, size = 22.dp)
-            Spacer(Modifier.width(FeeloTheme.spacing.xs))
-            Text(
-                text = stringResource(Res.string.child_upnext_replay),
-                style = FeeloTheme.typography.button,
-                color = colors.onDark,
-            )
+            Icon(icon = FeeloIcons.Replay, contentDescription = null, tint = colors.onDark, size = 20.dp)
+            Spacer(Modifier.width(spacing.xs))
+            Text(text = stringResource(Res.string.child_upnext_replay), style = textStyle, color = colors.onDark)
         }
     }
 }
 
-/** Primary choice: large card in the collection's color with the next video in its collection. */
+/**
+ * The next video in the same collection: big light-yellow card, 16:9 thumbnail with a play
+ * circle (decoration: the whole card is the button), then "اللي بعده في …" and the title right
+ * under it.
+ */
 @Composable
 private fun PrimaryChoice(video: Video, collectionTitle: String, onClick: () -> Unit) {
     val colors = FeeloTheme.colors
-    val fg = CoverPalettes.Letters.fg
+    val description = videoDescription(video, collectionTitle.ifBlank { null })
     Column(
         Modifier
             .fillMaxWidth()
-            .background(CoverPalettes.Letters.bg, FeeloTheme.shapes.card)
-            .clickable(onClick = onClick)
+            .clip(FeeloTheme.shapes.card)
+            .background(colors.accentSoft)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description }
             .padding(FeeloTheme.spacing.md),
-        verticalArrangement = Arrangement.spacedBy(FeeloTheme.spacing.sm),
     ) {
         VideoThumbnail(
             thumbnailUrl = video.thumbnailUrl,
@@ -247,16 +276,66 @@ private fun PrimaryChoice(video: Video, collectionTitle: String, onClick: () -> 
                 }
             },
         )
+        Spacer(Modifier.height(FeeloTheme.spacing.sm))
         Text(
             text = stringResource(Res.string.child_upnext_next_in, collectionTitle),
             style = FeeloTheme.typography.labelMedium,
-            color = fg,
+            color = colors.onAccentSoftMuted,
         )
+        Spacer(Modifier.height(2.dp))
         Text(
             text = video.titleAr,
             style = FeeloTheme.typography.titleLarge,
             color = colors.ink,
             maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/** A suggestion by tag: 16:10 thumbnail, white title (2 lines), the collection under it. */
+@Composable
+private fun SuggestionCard(video: Video, collectionName: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = FeeloTheme.colors
+    val description = videoDescription(video, collectionName)
+    Column(
+        modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description },
+    ) {
+        VideoThumbnail(
+            thumbnailUrl = video.thumbnailUrl,
+            durationSec = video.durationSec,
+            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f),
+        )
+        Spacer(Modifier.height(FeeloTheme.spacing.xs))
+        Text(
+            text = video.titleAr,
+            style = FeeloTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold),
+            color = colors.onDark,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (collectionName != null) {
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = collectionName,
+                style = FeeloTheme.typography.labelSmall,
+                color = colors.onDarkSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Screen-reader text of a video card: title, collection, duration. */
+@Composable
+private fun videoDescription(video: Video, collectionName: String?): String {
+    val duration = formatDuration(video.durationSec)
+    return if (collectionName != null) {
+        stringResource(Res.string.child_home_card_description, video.titleAr, collectionName, duration)
+    } else {
+        stringResource(Res.string.child_home_card_description_no_collection, video.titleAr, duration)
     }
 }

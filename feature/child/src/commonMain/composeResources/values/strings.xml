@@ -18,9 +18,33 @@
     <!-- Quota -->
     <string name="child_quota_pill">%1$s من %2$s</string>
     <string name="child_quota_minutes_pill">%1$s من %2$s دقيقة</string>
-    <string name="child_quota_remaining_one">فاضلك فيديو واحد</string>
-    <string name="child_quota_remaining_many">فاضلك %1$s فيديو</string>
-    <string name="child_quota_minutes_remaining">فاضلك %1$s دقيقة</string>
+    <!-- Up Next quota pill. %1$s = videos left. -->
+    <plurals name="child_quota_remaining">
+        <item quantity="zero">فاضلك %1$s فيديو</item>
+        <item quantity="one">فاضلك فيديو واحد</item>
+        <item quantity="two">فاضلك فيديوهين</item>
+        <item quantity="few">فاضلك %1$s فيديوهات</item>
+        <item quantity="many">فاضلك %1$s فيديو</item>
+        <item quantity="other">فاضلك %1$s فيديو</item>
+    </plurals>
+    <!-- The same pill for screen readers. %1$s = videos left, %2$s = today's limit. -->
+    <plurals name="child_quota_remaining_of">
+        <item quantity="zero">فاضلك %1$s فيديو من %2$s</item>
+        <item quantity="one">فاضلك فيديو واحد من %2$s</item>
+        <item quantity="two">فاضلك فيديوهين من %2$s</item>
+        <item quantity="few">فاضلك %1$s فيديوهات من %2$s</item>
+        <item quantity="many">فاضلك %1$s فيديو من %2$s</item>
+        <item quantity="other">فاضلك %1$s فيديو من %2$s</item>
+    </plurals>
+    <!-- Up Next quota pill with a minutes limit. %1$s = minutes left. -->
+    <plurals name="child_quota_minutes_remaining">
+        <item quantity="zero">فاضلك %1$s دقيقة</item>
+        <item quantity="one">فاضلك دقيقة</item>
+        <item quantity="two">فاضلك دقيقتين</item>
+        <item quantity="few">فاضلك %1$s دقايق</item>
+        <item quantity="many">فاضلك %1$s دقيقة</item>
+        <item quantity="other">فاضلك %1$s دقيقة</item>
+    </plurals>
     <string name="child_quota_none">خلصت فيديوهات النهارده</string>
     <!-- Home header, after the quota dots: "فاضل 7". -->
     <string name="child_quota_left_short">فاضل %1$s</string>
@@ -68,7 +92,7 @@
 
     <!-- Up Next -->
     <string name="child_upnext_title">تتفرج على إيه دلوقتي؟</string>
-    <string name="child_upnext_finished">خلصته!</string>
+    <string name="child_upnext_finished">خلّصته!</string>
     <string name="child_upnext_replay">تاني</string>
     <string name="child_upnext_next_in">اللي بعده في %1$s</string>
     <string name="child_upnext_tag">ولا حاجة عن %1$s؟</string>

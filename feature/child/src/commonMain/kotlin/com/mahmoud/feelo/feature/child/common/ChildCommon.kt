@@ -19,8 +19,9 @@ import com.mahmoud.feelo.feature.child.resources.child_quota_minutes_pill
 import com.mahmoud.feelo.feature.child.resources.child_quota_minutes_remaining
 import com.mahmoud.feelo.feature.child.resources.child_quota_none
 import com.mahmoud.feelo.feature.child.resources.child_quota_pill
-import com.mahmoud.feelo.feature.child.resources.child_quota_remaining_many
-import com.mahmoud.feelo.feature.child.resources.child_quota_remaining_one
+import com.mahmoud.feelo.feature.child.resources.child_quota_remaining
+import com.mahmoud.feelo.feature.child.resources.child_quota_remaining_of
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** "2 من 3" for videos, "4 من 10 دقيقة" for minutes. */
@@ -38,18 +39,33 @@ fun quotaLabel(quota: DailyQuota): String = when (quota.unit) {
     )
 }
 
-/** "فاضلك فيديو واحد" / "فاضلك 2 فيديو" / "خلصت فيديوهات النهارده". */
+/**
+ * "فاضلك فيديو واحد" / "فاضلك فيديوهين" / "فاضلك 3 فيديوهات" / "فاضلك 11 فيديو", or
+ * "فاضلك 12 دقيقة" for a minutes limit, or "خلصت فيديوهات النهارده".
+ */
 @Composable
 fun remainingLabel(quota: DailyQuota): String {
     val remaining = quota.remaining
     if (quota.isReached) return stringResource(Res.string.child_quota_none)
     return when (quota.unit) {
-        QuotaUnit.Videos ->
-            if (remaining == 1) stringResource(Res.string.child_quota_remaining_one)
-            else stringResource(Res.string.child_quota_remaining_many, remaining.toString())
-        QuotaUnit.Seconds ->
-            stringResource(Res.string.child_quota_minutes_remaining, (remaining / 60).coerceAtLeast(1).toString())
+        QuotaUnit.Videos -> pluralStringResource(Res.plurals.child_quota_remaining, remaining, remaining.toString())
+        QuotaUnit.Seconds -> {
+            val minutes = (remaining / 60).coerceAtLeast(1)
+            pluralStringResource(Res.plurals.child_quota_minutes_remaining, minutes, minutes.toString())
+        }
     }
+}
+
+/** [remainingLabel] for screen readers, with today's limit: "فاضلك فيديوهين من 6". */
+@Composable
+fun remainingDescription(quota: DailyQuota): String = when {
+    quota.isReached || quota.unit == QuotaUnit.Seconds -> remainingLabel(quota)
+    else -> pluralStringResource(
+        Res.plurals.child_quota_remaining_of,
+        quota.remaining,
+        quota.remaining.toString(),
+        quota.total.toString(),
+    )
 }
 
 /** Round avatar: the child's first letter (ExtraBold, about half the circle) on their chosen color. */

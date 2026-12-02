@@ -21,6 +21,8 @@ data class FeeloColors(
     val onAccent: Color = Color(0xFF17243A),
     /** Light yellow fill of soft buttons (+1 / +3), navy text on it. Same value as the Letters cover bg. */
     val accentSoft: Color = Color(0xFFFFE6B0),
+    /** Muted brown text on [accentSoft] (Up Next: "اللي بعده في …"). */
+    val onAccentSoftMuted: Color = Color(0xFF6B5326),
     val border: Color = Color(0xFFC9D3E0),
     val divider: Color = Color(0xFFE3E9F1),
     val success: Color = Color(0xFF1F7A4A),
@@ -38,6 +40,10 @@ data class FeeloColors(
     val onDark: Color = Color(0xFFFFFFFF),
     /** derived: secondary text on dark surfaces. */
     val onDarkMuted: Color = Color(0xFFFFFFFF).copy(alpha = 0.64f),
+    /** Solid secondary text on dark screens (Up Next); passes WCAG AA on [darkBackground]. */
+    val onDarkSecondary: Color = Color(0xFFB8C2D3),
+    /** Soft green on dark screens ("خلّصته!" on Up Next). */
+    val successOnDark: Color = Color(0xFFA8E6BF),
 
     /** derived: scrim behind badges drawn on thumbnails. */
     val badgeScrim: Color = Color(0xFF17243A).copy(alpha = 0.85f),
