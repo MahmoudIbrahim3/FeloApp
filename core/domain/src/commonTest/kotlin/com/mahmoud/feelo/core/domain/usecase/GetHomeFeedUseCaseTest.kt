@@ -133,7 +133,7 @@ class GetHomeFeedUseCaseTest {
     @Test
     fun feedUpdatesWhenAParentHidesAVideo() = runTest {
         homeFeed()(CHILD).test {
-            // 10 visible videos, 3 + 3 + 2 on Home: L1 (first of the first shelf) is always shown.
+            // L1 is always on Home: in "جديد النهارده", or else first on the letters shelf.
             assertTrue("L1" in awaitItem().everythingShown())
             hidden.hide(HiddenVideo(CHILD, "L1", start))
             assertTrue("L1" !in awaitItem().everythingShown())
@@ -229,7 +229,7 @@ class GetHomeFeedUseCaseTest {
         val videos = (1..5).map { video("L$it", "letters", it) }
         val shelf = GetHomeFeedUseCase.shelf(collection("letters", 1), videos, setOf("L1", "L3"), emptySet())
 
-        assertEquals(listOf("L2", "L4", "L5"), shelf?.videos?.map { it.youtubeId })
+        assertEquals(listOf("L2", "L4"), shelf?.videos?.map { it.youtubeId })
     }
 
     @Test
@@ -240,8 +240,8 @@ class GetHomeFeedUseCaseTest {
             GetHomeFeedUseCase.shelf(letters, videos, finished, emptySet())?.videos?.map { it.youtubeId }
         }
 
-        assertEquals(listOf("L5", "L1", "L2"), ids(setOf("L1", "L2", "L3", "L4")))
-        assertEquals(listOf("L1", "L2", "L3"), ids(videos.map { it.youtubeId }.toSet()))
+        assertEquals(listOf("L5", "L1"), ids(setOf("L1", "L2", "L3", "L4")))
+        assertEquals(listOf("L1", "L2"), ids(videos.map { it.youtubeId }.toSet()))
     }
 
     @Test
@@ -250,7 +250,7 @@ class GetHomeFeedUseCaseTest {
         val videos = (1..5).map { video("L$it", "letters", it) }
 
         assertEquals(
-            listOf("L3", "L4", "L5"),
+            listOf("L3", "L4"),
             GetHomeFeedUseCase.shelf(letters, videos, emptySet(), setOf("L1", "L2"))?.videos?.map { it.youtubeId },
         )
         assertNull(GetHomeFeedUseCase.shelf(letters, videos.take(2), emptySet(), setOf("L1", "L2")))

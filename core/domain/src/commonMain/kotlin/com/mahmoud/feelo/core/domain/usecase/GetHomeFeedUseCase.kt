@@ -95,7 +95,7 @@ class GetHomeFeedUseCase(
         const val HISTORY_WINDOW_DAYS = 7
         const val MIN_CONTINUE_SEC = 5
         const val NEW_TODAY_SIZE = 3
-        const val SHELF_SIZE = 3
+        const val SHELF_SIZE = 2
 
         /**
          * The next [SHELF_SIZE] videos of one collection, like episodes of a series: the first

@@ -124,10 +124,11 @@ fun HomeLoading(modifier: Modifier = Modifier) {
 /**
  * Home content, stateless. One vertical list, YouTube Kids style: header, the collection
  * covers (the only sideways row), the continue card, today's 3 picks, then one section per
- * collection (its name, "الكل", and its next 3 videos). No video appears twice, and the list
+ * collection (its name, "الكل", and its next 2 videos). No video appears twice, and the list
  * ends after the last section (no infinite feed). Tablet: the same order in three columns, so
- * every 3-video section is one row; the header stays one line and the continue card is a short
- * horizontal one, so at least two rows of videos fit on screen.
+ * today's picks fill one row and each collection section one row (2 cards); the header stays
+ * one line and the continue card is a short horizontal one, so at least two rows of videos fit
+ * on screen.
  */
 @Composable
 fun HomeContent(
