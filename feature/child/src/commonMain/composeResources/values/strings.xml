@@ -2,8 +2,13 @@
 <resources>
     <!-- Home -->
     <string name="child_greeting">أهلاً يا %1$s!</string>
-    <string name="child_home_lock_description">للأهل بس</string>
+    <string name="child_home_lock_description">للأهل</string>
     <string name="child_home_new_today">جديد النهارده</string>
+    <!-- After the title on a Home video card: "تجربة البركان · علوم مبسطة". -->
+    <string name="child_home_card_collection">· %1$s</string>
+    <!-- Screen-reader text of a Home video card: title, collection, duration. -->
+    <string name="child_home_card_description">%1$s، من %2$s، مدته %3$s</string>
+    <string name="child_home_card_description_no_collection">%1$s، مدته %2$s</string>
     <string name="child_home_continue_label">كمّل اتفرج</string>
     <string name="child_home_play">شغّل</string>
     <string name="child_home_empty_title">مفيش فيديوهات دلوقتي</string>
@@ -17,6 +22,26 @@
     <string name="child_quota_remaining_many">فاضلك %1$s فيديو</string>
     <string name="child_quota_minutes_remaining">فاضلك %1$s دقيقة</string>
     <string name="child_quota_none">خلصت فيديوهات النهارده</string>
+    <!-- Home header, after the quota dots: "فاضل 7". -->
+    <string name="child_quota_left_short">فاضل %1$s</string>
+    <!-- Home header quota dots, for screen readers. %1$s = videos left, %2$s = today's limit. -->
+    <plurals name="child_quota_left_of">
+        <item quantity="zero">فاضل 0 فيديو من %2$s</item>
+        <item quantity="one">فاضل فيديو واحد من %2$s</item>
+        <item quantity="two">فاضل فيديوهين من %2$s</item>
+        <item quantity="few">فاضل %1$s فيديوهات من %2$s</item>
+        <item quantity="many">فاضل %1$s فيديو من %2$s</item>
+        <item quantity="other">فاضل %1$s فيديو من %2$s</item>
+    </plurals>
+    <!-- Home header with a minutes limit: "فاضل 12 دقيقة". -->
+    <plurals name="child_quota_minutes_left">
+        <item quantity="zero">فاضل 0 دقيقة</item>
+        <item quantity="one">فاضل دقيقة</item>
+        <item quantity="two">فاضل دقيقتين</item>
+        <item quantity="few">فاضل %1$s دقايق</item>
+        <item quantity="many">فاضل %1$s دقيقة</item>
+        <item quantity="other">فاضل %1$s دقيقة</item>
+    </plurals>
 
     <!-- Collection -->
     <string name="child_collection_meta">%1$s فيديو · سن %2$s</string>

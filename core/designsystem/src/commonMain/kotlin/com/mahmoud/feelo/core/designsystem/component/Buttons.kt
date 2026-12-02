@@ -161,6 +161,9 @@ fun IconButtonLarge(
     iconTint: Color = Color.Unspecified,
     enabled: Boolean = true,
     shape: Shape = FeeloTheme.shapes.iconButton,
+    /** Overrides the 56 / 48dp size (the child Home lock is 52dp, like the avatar). */
+    buttonSize: Dp? = null,
+    iconSize: Dp? = null,
 ) {
     val colors = FeeloTheme.colors
     val sizes = FeeloTheme.sizes
@@ -170,7 +173,7 @@ fun IconButtonLarge(
         IconButtonTone.OnDark -> colors.darkSurfaceHigh to colors.onDark
     }
     val interaction = remember { MutableInteractionSource() }
-    val size = if (compact) sizes.iconButtonCompact else sizes.iconButton
+    val size = buttonSize ?: if (compact) sizes.iconButtonCompact else sizes.iconButton
     Box(
         modifier = modifier
             .size(size)
@@ -193,7 +196,7 @@ fun IconButtonLarge(
             icon = icon,
             contentDescription = contentDescription,
             tint = if (iconTint != Color.Unspecified) iconTint else content,
-            size = if (compact) 22.dp else 26.dp,
+            size = iconSize ?: if (compact) 22.dp else 26.dp,
         )
     }
 }

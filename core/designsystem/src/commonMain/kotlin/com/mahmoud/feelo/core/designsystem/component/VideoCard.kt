@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mahmoud.feelo.core.designsystem.icon.FeeloIcons
 import com.mahmoud.feelo.core.designsystem.preview.FeeloPreview
@@ -194,7 +195,7 @@ fun VideoThumbnail(
     }
 }
 
-/** "3:40" on a dark scrim. */
+/** "3:40": white bold on a solid ink chip. */
 @Composable
 fun DurationBadge(durationSec: Int, modifier: Modifier = Modifier) {
     val text = formatDuration(durationSec)
@@ -202,10 +203,15 @@ fun DurationBadge(durationSec: Int, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .semantics { contentDescription = description }
-            .background(FeeloTheme.colors.badgeScrim, FeeloTheme.shapes.badge)
+            .background(FeeloTheme.colors.ink, FeeloTheme.shapes.badge)
             .padding(horizontal = FeeloTheme.spacing.xs, vertical = 2.dp),
     ) {
-        Text(text = text, style = FeeloTheme.typography.badge, color = FeeloTheme.colors.onDark, maxLines = 1)
+        Text(
+            text = text,
+            style = FeeloTheme.typography.badge.copy(fontSize = 14.sp, lineHeight = 20.sp),
+            color = FeeloTheme.colors.onDark,
+            maxLines = 1,
+        )
     }
 }
 

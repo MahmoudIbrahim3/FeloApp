@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -26,10 +27,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,10 +51,12 @@ import com.mahmoud.feelo.core.designsystem.component.ShelfHeader
 import com.mahmoud.feelo.core.designsystem.component.Text
 import com.mahmoud.feelo.core.designsystem.component.VideoThumbnail
 import com.mahmoud.feelo.core.designsystem.icon.FeeloIcons
+import com.mahmoud.feelo.core.designsystem.text.formatDuration
 import com.mahmoud.feelo.core.designsystem.theme.FeeloTheme
 import com.mahmoud.feelo.core.designsystem.theme.LocalWindowSize
 import com.mahmoud.feelo.core.designsystem.theme.WindowSize
 import com.mahmoud.feelo.core.domain.usecase.ContinueWatching
+import com.mahmoud.feelo.core.model.DailyQuota
 import com.mahmoud.feelo.core.model.QuotaUnit
 import com.mahmoud.feelo.core.model.Video
 import com.mahmoud.feelo.core.model.WatchSource
@@ -55,9 +64,11 @@ import com.mahmoud.feelo.feature.child.common.ChildAvatar
 import com.mahmoud.feelo.feature.child.common.ChildTab
 import com.mahmoud.feelo.feature.child.common.ChildTabsScaffold
 import com.mahmoud.feelo.feature.child.common.WideVideoCard
-import com.mahmoud.feelo.feature.child.common.remainingLabel
 import com.mahmoud.feelo.feature.child.resources.Res
 import com.mahmoud.feelo.feature.child.resources.child_greeting
+import com.mahmoud.feelo.feature.child.resources.child_home_card_collection
+import com.mahmoud.feelo.feature.child.resources.child_home_card_description
+import com.mahmoud.feelo.feature.child.resources.child_home_card_description_no_collection
 import com.mahmoud.feelo.feature.child.resources.child_home_continue_label
 import com.mahmoud.feelo.feature.child.resources.child_home_empty_message
 import com.mahmoud.feelo.feature.child.resources.child_home_empty_title
@@ -65,6 +76,11 @@ import com.mahmoud.feelo.feature.child.resources.child_home_lock_description
 import com.mahmoud.feelo.feature.child.resources.child_home_new_today
 import com.mahmoud.feelo.feature.child.resources.child_home_play
 import com.mahmoud.feelo.feature.child.resources.child_loading
+import com.mahmoud.feelo.feature.child.resources.child_quota_left_of
+import com.mahmoud.feelo.feature.child.resources.child_quota_left_short
+import com.mahmoud.feelo.feature.child.resources.child_quota_minutes_left
+import com.mahmoud.feelo.feature.child.resources.child_quota_none
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Home tab: route wiring. The ViewModel comes from the composition root (shared). */
@@ -128,11 +144,14 @@ fun HomeContent(
     // its own videos (12dp) and farther from what comes before it (32dp).
     val blockGap = Modifier.padding(bottom = spacing.sm)
     val titleGap = Modifier.padding(top = spacing.xs)
+    // About 48dp from a video's title line to the next card (36 here + the 12dp row gap).
+    val cardGap = Modifier.padding(bottom = 36.dp)
+    val collectionNames = remember(state.collections) { state.collections.associate { it.id to it.titleAr } }
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(if (expanded) 3 else 1),
         modifier = modifier.fillMaxSize().background(FeeloTheme.colors.childBackground).statusBarsPadding(),
-        contentPadding = PaddingValues(start = gutter, end = gutter, top = spacing.md, bottom = spacing.xxl),
+        contentPadding = PaddingValues(start = gutter, end = gutter, top = spacing.lg, bottom = spacing.xxl),
         horizontalArrangement = Arrangement.spacedBy(spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
@@ -165,6 +184,9 @@ fun HomeContent(
                         style = collection.cover,
                         title = collection.titleAr,
                         onClick = { onEvent(HomeEvent.CollectionClicked(collection.id)) },
+                        size = HomeCoverSize,
+                        tileShape = FeeloTheme.shapes.iconButton,
+                        titleStyle = FeeloTheme.typography.labelLarge.copy(fontSize = 15.sp),
                     )
                 }
             }
@@ -193,10 +215,11 @@ fun HomeContent(
                 ShelfHeader(title = stringResource(Res.string.child_home_new_today), modifier = titleGap)
             }
             gridItems(state.newToday, key = { it.youtubeId }) { video ->
-                WideVideoCard(
+                HomeVideoCard(
                     video = video,
+                    collectionName = collectionNames[video.collectionId],
                     onClick = { onEvent(HomeEvent.VideoClicked(video.youtubeId, WatchSource.NewToday)) },
-                    modifier = blockGap,
+                    modifier = cardGap,
                 )
             }
         }
@@ -212,10 +235,12 @@ fun HomeContent(
                 )
             }
             gridItems(shelf.videos, key = { "${collection.id}/${it.youtubeId}" }) { video ->
-                WideVideoCard(
+                // The section title already names the collection, so the card doesn't repeat it.
+                HomeVideoCard(
                     video = video,
+                    collectionName = null,
                     onClick = { onEvent(HomeEvent.VideoClicked(video.youtubeId, WatchSource.Home)) },
-                    modifier = blockGap,
+                    modifier = cardGap,
                 )
             }
         }
@@ -231,9 +256,9 @@ private fun Modifier.bleedHorizontally(bleed: Dp): Modifier = layout { measurabl
 }
 
 /**
- * Avatar, then the greeting with today's quota under it (dots for a video limit, "فاضلك X دقيقة"
- * for a minutes limit), then the lock to parent mode on the end side (left in RTL). Avatar
- * and lock only when no rail shows them.
+ * Avatar, then the greeting with today's quota under it (dots and "فاضل 7" for a video limit,
+ * "فاضل 12 دقيقة" for a minutes limit), then the lock to parent mode on the end side (left in
+ * RTL). Avatar and lock only when no rail shows them.
  */
 @Composable
 private fun HomeHeader(
@@ -248,7 +273,7 @@ private fun HomeHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showAvatarAndLock) {
-            ChildAvatar(state.childName, state.avatarColor, size = 48.dp)
+            ChildAvatar(state.childName, state.avatarColor, size = HeaderCircleSize)
             Spacer(Modifier.width(FeeloTheme.spacing.md))
         }
         Column(
@@ -257,25 +282,11 @@ private fun HomeHeader(
         ) {
             Text(
                 text = stringResource(Res.string.child_greeting, state.childName),
-                // A step under displayMedium (28sp) so the greeting fits beside the two 48dp circles.
-                style = FeeloTheme.typography.displayMedium.copy(fontSize = 24.sp, lineHeight = 34.sp),
+                style = FeeloTheme.typography.displayMedium.copy(fontSize = 26.sp, lineHeight = 36.sp),
                 color = colors.ink,
                 maxLines = 1,
             )
-            when (state.quota.unit) {
-                QuotaUnit.Videos -> QuotaDots(
-                    used = state.quota.used,
-                    total = state.quota.total,
-                    dotSize = 10.dp,
-                )
-                // A minutes limit has no countable steps (total is in seconds): text instead.
-                QuotaUnit.Seconds -> Text(
-                    text = remainingLabel(state.quota),
-                    style = FeeloTheme.typography.titleSmall,
-                    color = colors.muted,
-                    maxLines = 1,
-                )
-            }
+            QuotaRow(state.quota)
         }
         if (showAvatarAndLock) {
             Spacer(Modifier.width(FeeloTheme.spacing.sm))
@@ -284,13 +295,133 @@ private fun HomeHeader(
                 contentDescription = stringResource(Res.string.child_home_lock_description),
                 onClick = { onEvent(HomeEvent.LockClicked) },
                 tone = IconButtonTone.Surface,
-                // Round and the avatar's size (48dp), so both ends of the header match.
-                compact = true,
+                // Round and the avatar's size, so both ends of the header match.
                 shape = FeeloTheme.shapes.pill,
+                buttonSize = HeaderCircleSize,
+                iconSize = 24.dp,
             )
         }
     }
 }
+
+/**
+ * Today's quota under the greeting. Videos: one dot per allowed video (watched = yellow, the rest
+ * hollow rings, filling from the start side), then "فاضل 7". Minutes: "فاضل 12 دقيقة" (a minutes
+ * limit has no countable steps). Screen readers hear one sentence: "فاضل 7 فيديوهات من 10".
+ */
+@Composable
+private fun QuotaRow(quota: DailyQuota) {
+    val colors = FeeloTheme.colors
+    when (quota.unit) {
+        QuotaUnit.Videos -> Row(verticalAlignment = Alignment.CenterVertically) {
+            val left = quota.remaining
+            QuotaDots(
+                used = quota.used,
+                total = quota.total,
+                dotSize = 10.dp,
+                usedDotSize = 11.dp,
+                hollowEmpty = true,
+                accessibilityLabel = pluralStringResource(
+                    Res.plurals.child_quota_left_of,
+                    left,
+                    left.toString(),
+                    quota.total.toString(),
+                ),
+            )
+            Spacer(Modifier.width(FeeloTheme.spacing.xs))
+            Text(
+                text = if (quota.isReached) {
+                    stringResource(Res.string.child_quota_none)
+                } else {
+                    stringResource(Res.string.child_quota_left_short, left.toString())
+                },
+                style = FeeloTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = colors.muted,
+                maxLines = 1,
+                // The dots already say it for screen readers.
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+        }
+        QuotaUnit.Seconds -> {
+            val minutesLeft = (quota.remaining / 60).coerceAtLeast(1)
+            Text(
+                text = if (quota.isReached) {
+                    stringResource(Res.string.child_quota_none)
+                } else {
+                    pluralStringResource(Res.plurals.child_quota_minutes_left, minutesLeft, minutesLeft.toString())
+                },
+                style = FeeloTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = colors.muted,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/**
+ * Home video card (store design): full-width 16:9 thumbnail (YouTube badge top-end, duration
+ * bottom-start), then ONE line: the title and, right after it, "· collection". The collection
+ * name never wraps; a long title ends with "…". One clickable element: screen readers hear the
+ * title, the collection and the duration.
+ */
+@Composable
+private fun HomeVideoCard(
+    video: Video,
+    collectionName: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = FeeloTheme.colors
+    val duration = formatDuration(video.durationSec)
+    val description = if (collectionName != null) {
+        stringResource(Res.string.child_home_card_description, video.titleAr, collectionName, duration)
+    } else {
+        stringResource(Res.string.child_home_card_description_no_collection, video.titleAr, duration)
+    }
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description },
+    ) {
+        VideoThumbnail(
+            thumbnailUrl = video.thumbnailUrl,
+            durationSec = video.durationSec,
+            // 16dp corners.
+            shape = FeeloTheme.shapes.iconButton,
+            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
+        )
+        Spacer(Modifier.height(FeeloTheme.spacing.sm))
+        Row(Modifier.fillMaxWidth()) {
+            Text(
+                text = video.titleAr,
+                style = FeeloTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = colors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                // Takes only the width it needs, so the collection name follows right after it.
+                modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
+            )
+            if (collectionName != null) {
+                Spacer(Modifier.width(FeeloTheme.spacing.xs))
+                Text(
+                    text = stringResource(Res.string.child_home_card_collection, collectionName),
+                    style = FeeloTheme.typography.labelSmall,
+                    color = colors.muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.alignByBaseline(),
+                )
+            }
+        }
+    }
+}
+
+/** Avatar and lock in the Home header. */
+private val HeaderCircleSize = 52.dp
+
+/** Collection covers on Home. */
+private val HomeCoverSize = 88.dp
 
 /** Tablet hero: horizontal card, thumbnail on the start side, title and the play button beside it. */
 @Composable

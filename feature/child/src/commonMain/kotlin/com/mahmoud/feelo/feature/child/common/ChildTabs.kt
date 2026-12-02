@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mahmoud.feelo.core.designsystem.component.IconButtonLarge
 import com.mahmoud.feelo.core.designsystem.component.IconButtonTone
@@ -151,8 +152,17 @@ private fun TabItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(icon = icon, contentDescription = null, tint = tint, size = 26.dp)
+        Icon(icon = icon, contentDescription = null, tint = tint, size = 28.dp)
         Spacer(Modifier.height(FeeloTheme.spacing.xxs))
-        Text(text = label, style = FeeloTheme.typography.labelMedium, color = tint)
+        // Active: ink and Bold. Inactive: muted and SemiBold. No pill behind the active tab.
+        Text(
+            text = label,
+            style = if (selected) {
+                FeeloTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+            } else {
+                FeeloTheme.typography.labelMedium
+            },
+            color = tint,
+        )
     }
 }

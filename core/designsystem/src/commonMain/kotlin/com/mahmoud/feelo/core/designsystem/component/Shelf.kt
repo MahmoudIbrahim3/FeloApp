@@ -55,7 +55,7 @@ import org.jetbrains.compose.resources.stringResource
 fun Shelf(
     title: String,
     modifier: Modifier = Modifier,
-    accentColor: Color = FeeloTheme.colors.primary,
+    accentColor: Color = FeeloTheme.colors.accent,
     onSeeAll: (() -> Unit)? = null,
     seeAllLabel: String = stringResource(Res.string.ds_see_all),
     gutter: Dp = FeeloTheme.spacing.gutter,
@@ -95,7 +95,7 @@ fun ShelfHeader(
     ) {
         Box(
             Modifier
-                .size(width = 8.dp, height = 24.dp)
+                .size(width = 6.dp, height = 24.dp)
                 .background(accentColor, FeeloTheme.shapes.pill),
         )
         Spacer(Modifier.width(FeeloTheme.spacing.sm))

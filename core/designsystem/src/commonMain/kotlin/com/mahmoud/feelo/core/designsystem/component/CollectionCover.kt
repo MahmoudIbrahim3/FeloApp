@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +58,8 @@ fun CollectionCover(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = FeeloTheme.sizes.collectionCover,
+    tileShape: Shape = FeeloTheme.shapes.cardSmall,
+    titleStyle: TextStyle = FeeloTheme.typography.labelLarge,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Column(
@@ -66,12 +69,12 @@ fun CollectionCover(
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CoverTile(style = style, size = size)
+        CoverTile(style = style, size = size, shape = tileShape)
         if (title != null) {
             Spacer(Modifier.height(FeeloTheme.spacing.xs))
             Text(
                 text = title,
-                style = FeeloTheme.typography.labelLarge,
+                style = titleStyle,
                 color = FeeloTheme.colors.ink,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -84,12 +87,12 @@ fun CollectionCover(
 
 /** The colored tile alone (also used by the Collection header). */
 @Composable
-fun CoverTile(style: CoverStyle, size: Dp, modifier: Modifier = Modifier) {
+fun CoverTile(style: CoverStyle, size: Dp, modifier: Modifier = Modifier, shape: Shape = FeeloTheme.shapes.cardSmall) {
     val fg = Color(style.fg)
     Box(
         modifier = modifier
             .size(size)
-            .clip(FeeloTheme.shapes.cardSmall)
+            .clip(shape)
             .background(Color(style.bg)),
         contentAlignment = Alignment.Center,
     ) {

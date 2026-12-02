@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mahmoud.feelo.core.designsystem.component.Text
 import com.mahmoud.feelo.core.designsystem.theme.FeeloTheme
 import com.mahmoud.feelo.core.model.DailyQuota
@@ -51,7 +52,7 @@ fun remainingLabel(quota: DailyQuota): String {
     }
 }
 
-/** Round avatar: the child's first letter on their chosen color. */
+/** Round avatar: the child's first letter (ExtraBold, about half the circle) on their chosen color. */
 @Composable
 fun ChildAvatar(nickname: String, avatarColor: Long, size: Dp = 56.dp, modifier: Modifier = Modifier) {
     Box(
@@ -62,7 +63,10 @@ fun ChildAvatar(nickname: String, avatarColor: Long, size: Dp = 56.dp, modifier:
     ) {
         Text(
             text = nickname.take(1),
-            style = if (size < 56.dp) FeeloTheme.typography.titleLarge else FeeloTheme.typography.displayMedium,
+            style = FeeloTheme.typography.displayLarge.copy(
+                fontSize = (size.value * 0.52f).sp,
+                lineHeight = (size.value * 0.7f).sp,
+            ),
             color = FeeloTheme.colors.ink,
         )
     }

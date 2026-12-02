@@ -31,6 +31,9 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Daily quota as dots: [used] filled (accent) from the start edge, the rest empty.
  * [outlined] adds an ink ring (DoneToday celebration).
+ * [hollowEmpty] draws the remaining dots as thin rings instead of solid grey (child Home), and
+ * [usedDotSize] lets the watched dots be a little bigger. [accessibilityLabel] replaces the
+ * default "2 من 3" for screen readers.
  */
 @Composable
 fun QuotaDots(
@@ -40,13 +43,16 @@ fun QuotaDots(
     dotSize: Dp = 12.dp,
     tone: SurfaceTone = SurfaceTone.Light,
     outlined: Boolean = false,
+    hollowEmpty: Boolean = false,
+    usedDotSize: Dp = dotSize,
+    accessibilityLabel: String? = null,
 ) {
     val colors = FeeloTheme.colors
     val empty = when (tone) {
         SurfaceTone.Light -> colors.border
         SurfaceTone.Dark -> colors.darkSurfaceHigh
     }
-    val description = stringResource(Res.string.ds_quota_of, used.toString(), total.toString())
+    val description = accessibilityLabel ?: stringResource(Res.string.ds_quota_of, used.toString(), total.toString())
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(dotSize * 0.5f),
@@ -56,8 +62,14 @@ fun QuotaDots(
             val filled = index < used
             Box(
                 Modifier
-                    .size(dotSize)
-                    .background(if (filled) colors.accent else empty, FeeloTheme.shapes.pill)
+                    .size(if (filled) usedDotSize else dotSize)
+                    .then(
+                        when {
+                            filled -> Modifier.background(colors.accent, FeeloTheme.shapes.pill)
+                            hollowEmpty -> Modifier.border(1.dp, empty, FeeloTheme.shapes.pill)
+                            else -> Modifier.background(empty, FeeloTheme.shapes.pill)
+                        },
+                    )
                     .then(
                         if (outlined) Modifier.border(dotSize / 10f, colors.ink, FeeloTheme.shapes.pill) else Modifier,
                     ),
