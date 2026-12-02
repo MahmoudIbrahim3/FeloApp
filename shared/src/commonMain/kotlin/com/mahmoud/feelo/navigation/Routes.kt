@@ -32,8 +32,9 @@ data class DoneTodayDest(val childId: String)
 @Serializable
 data object OnboardingGraph
 
+/** Four intro pages before the PIN step. Shown whenever onboarding isn't done; never in Add child. */
 @Serializable
-data object OnboardingWelcomeDest
+data object OnboardingIntroDest
 
 @Serializable
 data object OnboardingPinDest
@@ -109,5 +110,21 @@ data object AddChildDetailsDest
 
 @Serializable
 data object AddChildCollectionsDest
+
+// endregion
+
+// region Start destinations (named so the tests can check them)
+
+/** Where the app opens for [start]. */
+internal fun startDestinationFor(start: AppStart): Any = when (start) {
+    AppStart.Onboarding -> OnboardingGraph
+    is AppStart.Child -> HomeDest(start.childId)
+}
+
+/** First run starts with the intro. */
+internal val OnboardingStartDest: Any = OnboardingIntroDest
+
+/** Adding a child from the dashboard goes straight to the child's details: no intro, no PIN. */
+internal val AddChildStartDest: Any = AddChildDetailsDest
 
 // endregion

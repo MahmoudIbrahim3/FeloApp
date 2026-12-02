@@ -52,6 +52,7 @@ import com.mahmoud.feelo.core.model.Collection
 import com.mahmoud.feelo.core.model.CoverMark
 import com.mahmoud.feelo.core.model.CoverStyle
 import com.mahmoud.feelo.core.model.DailyLimit
+import com.mahmoud.feelo.feature.onboarding.intro.IntroScreen
 import com.mahmoud.feelo.feature.onboarding.resources.Res
 import com.mahmoud.feelo.feature.onboarding.resources.onb_add_child_finish
 import com.mahmoud.feelo.feature.onboarding.resources.onb_child_age_hint
@@ -83,7 +84,7 @@ import com.mahmoud.feelo.feature.onboarding.resources.onb_save_failed
 import org.jetbrains.compose.resources.stringResource
 
 /** Which step a route shows. All steps share one [OnboardingViewModel]. */
-enum class OnboardingStep { Welcome, Pin, Consent, Child, Collections }
+enum class OnboardingStep { Intro, Pin, Consent, Child, Collections }
 
 /** One step of onboarding: collects the shared state and the effects, shows that step. */
 @Composable
@@ -95,7 +96,7 @@ fun OnboardingRoute(
     val state by viewModel.state.collectAsState()
     LaunchedEffect(viewModel) { viewModel.effects.collect(onEffect) }
     when (step) {
-        OnboardingStep.Welcome -> WelcomeScreen(viewModel::onEvent)
+        OnboardingStep.Intro -> IntroScreen(viewModel::onEvent)
         OnboardingStep.Pin -> SetPinScreen(state, viewModel::onEvent)
         OnboardingStep.Consent -> ConsentScreen(state, viewModel::onEvent)
         OnboardingStep.Child -> ChildSetupScreen(state, viewModel::onEvent)

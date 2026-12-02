@@ -55,6 +55,18 @@ class OnboardingViewModelTest {
     }
 
     @Test
+    fun introSkipOrLastPage_opensThePinStep_andSavesNothing() = runViewModelTest {
+        val vm = viewModel()
+        vm.effects.test {
+            // "تخطّي" and the last page's button both send StartClicked.
+            vm.onEvent(OnboardingEvent.StartClicked)
+            assertEquals(OnboardingEffect.OpenPin, awaitItem())
+        }
+        assertFalse(settings.onboardingDone.first())
+        assertTrue(profiles.observeProfiles().first().isEmpty())
+    }
+
+    @Test
     fun pinMustBeEnteredTwiceTheSame_thenTheConsentStep() = runViewModelTest {
         val vm = viewModel()
         vm.effects.test {

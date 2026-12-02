@@ -6,6 +6,7 @@
     <string name="ds_backspace">امسح</string>
     <string name="ds_quota_of">%1$s من %2$s</string>
     <string name="ds_step_of">خطوة %1$s من %2$s</string>
+    <string name="ds_page_of">الخطوة %1$s من %2$s</string>
     <string name="ds_pin_progress">اتكتب %1$s من %2$s</string>
     <string name="ds_duration">المدة %1$s</string>
     <!-- Screen-reader label of the official YouTube Icon on every video thumbnail. Brand name: keep in Latin letters. -->

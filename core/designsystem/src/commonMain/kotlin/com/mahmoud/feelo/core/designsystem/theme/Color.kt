@@ -43,7 +43,42 @@ data class FeeloColors(
     val badgeScrim: Color = Color(0xFF17243A).copy(alpha = 0.85f),
     /** derived: thumbnail background while the image loads. */
     val thumbnailPlaceholder: Color = Color(0xFFC9D3E0),
+
+    /** Warm border on the cream intro screens: page dots, outlined pills. */
+    val borderWarm: Color = Color(0xFFE3D8C2),
+    /** Warm container on cream screens (e.g. a segmented control's track). */
+    val surfaceWarm: Color = Color(0xFFF3ECDD),
+    /** Outline of an empty dot on cream screens (PIN dots in the intro). */
+    val outlineWarm: Color = Color(0xFFD9CCB2),
+    /** Purple emphasis line on the intro ("وكل الفيديوهات مجانية للكل"). Not a link color. */
+    val highlightPurple: Color = Color(0xFF6B4FD8),
 )
+
+/**
+ * Colors used only inside onboarding illustrations (vectors), never for UI roles.
+ * The yellows of the illustrations reuse [FeeloColors.accent] and [FeeloColors.accentSoft].
+ */
+object IllustrationPalette {
+    val purple = Color(0xFF7B5CE0)
+    val purpleLight = Color(0xFF9B82EC)
+    val lavender = Color(0xFFB9A6F5)
+    val lavenderPale = Color(0xFFDCD3FA)
+    val mint = Color(0xFFCFE9DA)
+    val yellowMid = Color(0xFFFFDD8A)
+    val cardLine = Color(0xFFEDE5D3)
+    val ringTrack = Color(0xFFF1E6CE)
+
+    /** The app icon's purple (`feelo_logo.xml`): only behind the elephant on intro page 1. */
+    val logoPurple = Color(0xFF7A61D9)
+    /** The elephant's ground shadow on [logoPurple]. */
+    val logoPurpleDark = Color(0xFF6A52C8)
+
+    /** The Feelo elephant (same values as the app logo, `feelo_logo.xml`). */
+    val elephantBlue = Color(0xFF8DCDF1)
+    val elephantBlueDark = Color(0xFF5DAFDF)
+    val elephantEar = Color(0xFFFBD5C0)
+    val elephantBrow = Color(0xFF24446B)
+}
 
 /** Background / foreground pair of a collection cover. */
 @Immutable

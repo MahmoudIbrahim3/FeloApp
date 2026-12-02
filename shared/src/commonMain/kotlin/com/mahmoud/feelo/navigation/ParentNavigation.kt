@@ -43,10 +43,10 @@ internal fun NavBackStackEntry.isInParentMode(): Boolean =
 
 // region Onboarding
 
-/** Welcome → PIN → consent → child → collections. The steps share one ViewModel scoped to the graph. */
+/** Intro → PIN → consent → child → collections. The steps share one ViewModel scoped to the graph. */
 internal fun NavGraphBuilder.onboardingGraph(nav: NavHostController, onFinished: (childId: String) -> Unit) {
-    navigation<OnboardingGraph>(startDestination = OnboardingWelcomeDest) {
-        composable<OnboardingWelcomeDest> { entry -> OnboardingStepHost(nav, entry, OnboardingStep.Welcome, onFinished) }
+    navigation<OnboardingGraph>(startDestination = OnboardingStartDest) {
+        composable<OnboardingIntroDest> { entry -> OnboardingStepHost(nav, entry, OnboardingStep.Intro, onFinished) }
         composable<OnboardingPinDest> { entry -> OnboardingStepHost(nav, entry, OnboardingStep.Pin, onFinished) }
         composable<OnboardingConsentDest> { entry -> OnboardingStepHost(nav, entry, OnboardingStep.Consent, onFinished) }
         composable<OnboardingChildDest> { entry -> OnboardingStepHost(nav, entry, OnboardingStep.Child, onFinished) }
@@ -182,7 +182,7 @@ internal fun NavGraphBuilder.parentGraph(nav: NavHostController, session: Parent
                 )
             }
         }
-        navigation<AddChildGraph>(startDestination = AddChildDetailsDest) {
+        navigation<AddChildGraph>(startDestination = AddChildStartDest) {
             composable<AddChildDetailsDest> { entry -> AddChildStepHost(nav, entry, session, OnboardingStep.Child) }
             composable<AddChildCollectionsDest> { entry -> AddChildStepHost(nav, entry, session, OnboardingStep.Collections) }
         }

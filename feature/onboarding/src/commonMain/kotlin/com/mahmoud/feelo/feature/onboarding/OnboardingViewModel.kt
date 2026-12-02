@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** First launch (welcome, PIN, consent, child, collections) or adding one more child from the dashboard. */
+/** First launch (intro, PIN, consent, child, collections) or adding one more child from the dashboard. */
 enum class OnboardingMode { FirstRun, AddChild }
 
 /** The PIN step: first entry, then the same PIN again to confirm. */
@@ -80,6 +80,7 @@ data class OnboardingUiState(
 }
 
 sealed interface OnboardingEvent {
+    /** Intro: "تخطّي", or the button on the last page. Opens the PIN step. */
     data object StartClicked : OnboardingEvent
     data class PinDigit(val digit: Int) : OnboardingEvent
     data object PinBackspace : OnboardingEvent

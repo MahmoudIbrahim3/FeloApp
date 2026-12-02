@@ -1,15 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Welcome (Onboard.png) -->
-    <string name="onb_brand">فيلو</string>
-    <string name="onb_mosaic_letter">أ</string>
-    <string name="onb_welcome_title">فيديوهات مفيدة لطفلك،\nمتنقية بإيد ولها آخر</string>
-    <string name="onb_welcome_subtitle">انت اللي بتحدد يتفرج على إيه وقد إيه.</string>
-    <string name="onb_welcome_point_reviewed">كل فيديو بيتراجع قبل ما يتعرض</string>
-    <string name="onb_welcome_point_limit">حد يومي انت اللي بتحدده</string>
-    <string name="onb_welcome_point_no_feed">من غير دوامة اقتراحات مالهاش آخر</string>
+    <!-- Intro: four pages before the PIN step -->
+    <string name="onb_intro_skip">تخطّي</string>
+    <string name="onb_intro_1_title">أهلاً بيك في فيلو</string>
+    <string name="onb_intro_1_body">مكان هادي وآمن لطفلك، يتفرج فيه على فيديوهات تفيده وتبسطه.</string>
+    <string name="onb_intro_1_button">يلا بينا</string>
+    <string name="onb_intro_2_title">فيديوهات مختارة بإيدينا</string>
+    <string name="onb_intro_2_body">كل فيديو من يوتيوب بنتفرج عليه الأول، وبنرتبه حسب سن طفلك. مفيش حاجة بتظهر صدفة.</string>
+    <string name="onb_intro_3_title">انت اللي بتحدد الوقت</string>
+    <string name="onb_intro_3_body">اختار عدد فيديوهات أو دقايق كل يوم، ولما الوقت يخلص فيلو بيقفل بهدوء.</string>
+    <string name="onb_intro_4_title">الإعدادات معاك انت بس</string>
+    <string name="onb_intro_4_body">رمز سري للأهل، فطفلك مايقدرش يغيّر حاجة من غيرك.</string>
+    <string name="onb_intro_4_free">وكل الفيديوهات مجانية للكل</string>
+    <!-- Page 4 button -->
     <string name="onb_start">يلا نبدأ</string>
-    <string name="onb_welcome_caption">الإعداد ده للأهل — بياخد دقيقة</string>
+    <!-- Illustration labels (decorative, hidden from screen readers) -->
+    <string name="onb_intro_age_years">%1$s–%2$s سنين</string>
+    <string name="onb_intro_age_range">%1$s–%2$s</string>
+    <string name="onb_intro_minutes_today">دقيقة النهارده</string>
+    <string name="onb_intro_by_count">عدد فيديوهات</string>
+    <string name="onb_intro_by_time">بالوقت</string>
 
     <!-- Shared -->
     <string name="onb_step_of">خطوة %1$s من %2$s</string>

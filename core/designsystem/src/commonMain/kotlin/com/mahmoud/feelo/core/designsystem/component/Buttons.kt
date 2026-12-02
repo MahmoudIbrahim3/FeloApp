@@ -73,6 +73,8 @@ fun PrimaryButton(
     tone: PrimaryButtonTone = PrimaryButtonTone.Primary,
     icon: FeeloIcon? = null,
     enabled: Boolean = true,
+    /** The 18dp button shape by default; the onboarding intro uses `FeeloTheme.shapes.pill`. */
+    shape: Shape = FeeloTheme.shapes.button,
 ) {
     val colors = FeeloTheme.colors
     val (background, content) = when (tone) {
@@ -87,6 +89,7 @@ fun PrimaryButton(
         contentColor = content,
         border = null,
         elevation = 0.dp,
+        shape = shape,
     ) {
         ButtonLabel(text = text, icon = icon)
     }
@@ -224,9 +227,9 @@ private fun ButtonFrame(
     contentColor: Color,
     border: BorderStroke?,
     elevation: Dp,
+    shape: Shape = FeeloTheme.shapes.button,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val shape = FeeloTheme.shapes.button
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = modifier

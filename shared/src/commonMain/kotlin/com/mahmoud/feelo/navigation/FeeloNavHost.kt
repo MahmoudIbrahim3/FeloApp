@@ -122,10 +122,7 @@ fun FeeloNavHost() {
         }
     }
 
-    val startDestination: Any = when (start) {
-        AppStart.Onboarding -> OnboardingGraph
-        is AppStart.Child -> HomeDest(start.childId)
-    }
+    val startDestination: Any = startDestinationFor(start)
 
     fun openTab(tab: ChildTab, id: String) {
         when (tab) {

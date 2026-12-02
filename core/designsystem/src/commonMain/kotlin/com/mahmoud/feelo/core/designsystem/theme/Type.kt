@@ -43,6 +43,10 @@ data class FeeloTypography(
     val badge: TextStyle,
     /** Big digits (PIN pad). */
     val numeral: TextStyle,
+    /** Intro page titles: calmer than [displayLarge] (Bold, line height 1.3). */
+    val heroTitle: TextStyle,
+    /** Intro page body: roomy line height (1.75) for one short paragraph. */
+    val bodyRelaxed: TextStyle,
 ) {
     companion object {
         val ArabicLocale = LocaleList("ar-EG")
@@ -74,6 +78,8 @@ data class FeeloTypography(
                 button = style(display, FontWeight.Bold, 17.sp, 26.sp),
                 badge = style(display, FontWeight.Bold, 13.sp, 18.sp),
                 numeral = style(display, FontWeight.ExtraBold, 26.sp, 34.sp),
+                heroTitle = style(display, FontWeight.Bold, 30.sp, 39.sp),
+                bodyRelaxed = style(body, FontWeight.Normal, 16.sp, 28.sp),
             )
         }
 
