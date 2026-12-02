@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.mahmoud.feelo.core.designsystem.component.DarkSystemBars
 import com.mahmoud.feelo.core.designsystem.component.Icon
 import com.mahmoud.feelo.core.designsystem.component.IconButtonLarge
 import com.mahmoud.feelo.core.designsystem.component.IconButtonTone
@@ -88,6 +89,8 @@ fun GateRoute(viewModel: GateViewModel, onEffect: (GateEffect) -> Unit) {
 /** Gate.png: dark PIN screen, then (forgot PIN) the adult check and a new PIN. */
 @Composable
 fun GateScreen(state: GateUiState, onEvent: (GateEvent) -> Unit, modifier: Modifier = Modifier) {
+    // Dark background: light status / navigation bar icons while this screen shows.
+    DarkSystemBars()
     val colors = FeeloTheme.colors
     val spacing = FeeloTheme.spacing
     Box(

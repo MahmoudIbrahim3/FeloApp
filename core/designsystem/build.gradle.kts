@@ -11,5 +11,9 @@ kotlin {
             implementation(libs.coil.compose)
             implementation(libs.koin.core)
         }
+        androidMain.dependencies {
+            // DarkSystemBars: light status/navigation bar icons on dark screens (WindowCompat).
+            implementation(libs.androidx.core)
+        }
     }
 }

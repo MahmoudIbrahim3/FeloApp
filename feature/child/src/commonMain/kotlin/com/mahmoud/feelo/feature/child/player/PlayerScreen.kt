@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.mahmoud.feelo.core.designsystem.component.DarkSystemBars
 import com.mahmoud.feelo.core.designsystem.component.Icon
 import com.mahmoud.feelo.core.designsystem.component.IconButtonLarge
 import com.mahmoud.feelo.core.designsystem.component.IconButtonTone
@@ -85,6 +86,8 @@ fun PlayerScreen(
     onEvent: (PlayerEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Dark background: light status / navigation bar icons while this screen shows.
+    DarkSystemBars()
     val colors = FeeloTheme.colors
     BoxWithConstraints(
         modifier

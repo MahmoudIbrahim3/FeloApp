@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.mahmoud.feelo.core.designsystem.component.DarkSystemBars
 import com.mahmoud.feelo.core.designsystem.component.PrimaryButton
 import com.mahmoud.feelo.core.designsystem.component.PrimaryButtonTone
 import com.mahmoud.feelo.core.designsystem.component.SecondaryButton
@@ -51,6 +52,8 @@ fun GrantRoute(viewModel: GrantViewModel, onEffect: (GrantEffect) -> Unit) {
 /** After "عايز تكمّل؟" and the gate: +1 / +3 for today, on the dark parent surface. */
 @Composable
 fun GrantScreen(state: GrantUiState, onEvent: (GrantEvent) -> Unit, modifier: Modifier = Modifier) {
+    // Dark background: light status / navigation bar icons while this screen shows.
+    DarkSystemBars()
     val colors = FeeloTheme.colors
     val spacing = FeeloTheme.spacing
     Box(
