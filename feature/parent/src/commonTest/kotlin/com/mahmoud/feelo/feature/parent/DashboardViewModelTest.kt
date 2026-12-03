@@ -15,6 +15,7 @@ import com.mahmoud.feelo.core.domain.testing.child
 import com.mahmoud.feelo.core.domain.testing.kuwait
 import com.mahmoud.feelo.core.domain.testing.runViewModelTest
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
+import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
@@ -62,6 +63,7 @@ class DashboardViewModelTest {
             GrantExtraVideosUseCase(history, clock, KUWAIT),
             ObserveAccessUseCase(billing, profiles),
             ConnectBillingUseCase(billing, settings, clock),
+            CountCollectionVideosUseCase(catalog),
         )
         runCurrent()
         return vm to quota

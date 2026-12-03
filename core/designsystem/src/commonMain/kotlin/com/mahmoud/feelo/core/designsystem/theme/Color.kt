@@ -21,12 +21,18 @@ data class FeeloColors(
     val onAccent: Color = Color(0xFF17243A),
     /** Light yellow fill of soft buttons (+1 / +3), navy text on it. Same value as the Letters cover bg. */
     val accentSoft: Color = Color(0xFFFFE6B0),
+    /** Thin border of cream buttons on [celebrate] (dashboard +1 / +3). */
+    val accentBorder: Color = Color(0xFFF5D58A),
     /** Muted brown text on [accentSoft] (Up Next: "اللي بعده في …"). */
     val onAccentSoftMuted: Color = Color(0xFF6B5326),
     val border: Color = Color(0xFFC9D3E0),
     val divider: Color = Color(0xFFE3E9F1),
     val success: Color = Color(0xFF1F7A4A),
     val danger: Color = Color(0xFFB23A26),
+    /** Soft red fill of a small destructive button (Activity "اخفيه"), [danger] text on it. */
+    val dangerSoft: Color = Color(0xFFFDF0EE),
+    /** Border of a [dangerSoft] button. */
+    val dangerBorder: Color = Color(0xFFF2C9C2),
     val celebrate: Color = Color(0xFFFFF4D6),
     /** Warm background of the child tabs (Home, Favorites). */
     val childBackground: Color = Color(0xFFFFF8EC),

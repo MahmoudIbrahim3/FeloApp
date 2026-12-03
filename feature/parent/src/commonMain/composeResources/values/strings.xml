@@ -33,14 +33,47 @@
 
     <!-- Dashboard (Parent.png) -->
     <string name="dash_title">لوحة الأهل</string>
-    <string name="dash_subtitle">محمية بالـ PIN</string>
+    <string name="dash_subtitle">محمية بالرقم السري</string>
     <string name="dash_lock">ارجع لوضع الطفل</string>
     <string name="dash_child_chip">%1$s · %2$s</string>
     <string name="dash_add_child">ضيف طفل</string>
     <string name="dash_today">النهارده</string>
-    <string name="dash_minutes_of">دقيقة من %1$s</string>
-    <string name="dash_videos_of">من %1$s فيديوهات</string>
-    <string name="dash_minutes_watched">%1$s دقيقة</string>
+    <!-- After the big number in minutes mode: "18 | دقيقة من 30". %1$s = minutes used, %2$s = the limit. -->
+    <plurals name="dash_minutes_of">
+        <item quantity="zero">دقيقة من %2$s</item>
+        <item quantity="one">دقيقة من %2$s</item>
+        <item quantity="two">دقيقة من %2$s</item>
+        <item quantity="few">دقايق من %2$s</item>
+        <item quantity="many">دقيقة من %2$s</item>
+        <item quantity="other">دقيقة من %2$s</item>
+    </plurals>
+    <!-- After the big number in videos mode: "1 | من 3 فيديوهات". %1$s = the limit. -->
+    <plurals name="dash_videos_of">
+        <item quantity="zero">من %1$s فيديو</item>
+        <item quantity="one">من فيديو واحد</item>
+        <item quantity="two">من فيديوهين</item>
+        <item quantity="few">من %1$s فيديوهات</item>
+        <item quantity="many">من %1$s فيديو</item>
+        <item quantity="other">من %1$s فيديو</item>
+    </plurals>
+    <!-- Today card, videos mode: the other unit. -->
+    <plurals name="dash_minutes_watched">
+        <item quantity="zero">%1$s دقيقة مشاهدة</item>
+        <item quantity="one">دقيقة مشاهدة</item>
+        <item quantity="two">دقيقتين مشاهدة</item>
+        <item quantity="few">%1$s دقايق مشاهدة</item>
+        <item quantity="many">%1$s دقيقة مشاهدة</item>
+        <item quantity="other">%1$s دقيقة مشاهدة</item>
+    </plurals>
+    <!-- An amount of minutes ("زودت 30 دقيقة النهارده"). -->
+    <plurals name="dash_minutes_count">
+        <item quantity="zero">%1$s دقيقة</item>
+        <item quantity="one">دقيقة</item>
+        <item quantity="two">دقيقتين</item>
+        <item quantity="few">%1$s دقايق</item>
+        <item quantity="many">%1$s دقيقة</item>
+        <item quantity="other">%1$s دقيقة</item>
+    </plurals>
     <plurals name="dash_videos_watched">
         <item quantity="zero">مفيش فيديوهات</item>
         <item quantity="one">فيديو واحد</item>
@@ -50,15 +83,38 @@
         <item quantity="other">%1$s فيديو</item>
     </plurals>
     <string name="dash_grant_title">زوّد النهارده بس</string>
+    <!-- The Grant screen's buttons (the dashboard uses the plurals below). -->
     <string name="dash_grant_one_video">+1 فيديو</string>
     <string name="dash_grant_three_videos">+3 فيديوهات</string>
     <string name="dash_grant_minutes">+%1$s دقيقة</string>
+    <!-- Dashboard grant buttons. %1$s = "+1" / "+3" (the app wraps it so the plus stays before the number). -->
+    <plurals name="dash_grant_videos_plus">
+        <item quantity="zero">%1$s فيديو</item>
+        <item quantity="one">%1$s فيديو</item>
+        <item quantity="two">%1$s فيديو</item>
+        <item quantity="few">%1$s فيديوهات</item>
+        <item quantity="many">%1$s فيديو</item>
+        <item quantity="other">%1$s فيديو</item>
+    </plurals>
+    <!-- Dashboard minutes-mode grant buttons: "+10 دقايق" / "+30 دقيقة". -->
+    <plurals name="dash_grant_minutes_plus">
+        <item quantity="zero">%1$s دقيقة</item>
+        <item quantity="one">%1$s دقيقة</item>
+        <item quantity="two">%1$s دقيقة</item>
+        <item quantity="few">%1$s دقايق</item>
+        <item quantity="many">%1$s دقيقة</item>
+        <item quantity="other">%1$s دقيقة</item>
+    </plurals>
     <string name="dash_granted">زودت %1$s النهارده</string>
     <string name="dash_limit_title">الحد اليومي</string>
     <string name="dash_limit_videos_caption">عدد الفيديوهات في اليوم</string>
     <string name="dash_limit_minutes_caption">عدد الدقايق في اليوم</string>
-    <string name="dash_collections_title">الكوليكشنز المسموحة</string>
+    <string name="dash_collections_title">المجموعات المسموحة</string>
     <string name="dash_collections_caption">مناسبة لسن %1$s</string>
+    <!-- A collection row for screen readers: name، "48 فيديو"، on/off. -->
+    <string name="dash_collection_row">%1$s، %2$s، %3$s</string>
+    <string name="dash_collection_on">مفعّلة</string>
+    <string name="dash_collection_off">مقفولة</string>
     <string name="dash_activity">سجل المشاهدة</string>
     <string name="dash_subscription">الاشتراك</string>
     <string name="dash_subscribed">إنت مشترك</string>
@@ -89,7 +145,11 @@
     <string name="act_time_am">%1$s ص</string>
     <string name="act_time_pm">%1$s م</string>
     <string name="act_hide">اخفيه</string>
-    <string name="act_hide_note">أي فيديو تخفيه مش هيظهر للطفل تاني، وبيوصلنا علشان نراجعه</string>
+    <!-- Screen-reader label of the hide button. %1$s = the video title. -->
+    <string name="act_hide_description">اخفي %1$s</string>
+    <!-- Screen-reader text of a row: title, then the "collection · time" line. -->
+    <string name="act_row_description">%1$s، %2$s</string>
+    <string name="act_hide_note">أي فيديو تخفيه مش هيظهر للطفل تاني، وبيوصلنا علشان نراجعه.</string>
     <string name="day_mon">اتنين</string>
     <string name="day_tue">تلات</string>
     <string name="day_wed">أربع</string>

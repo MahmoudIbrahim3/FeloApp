@@ -15,6 +15,7 @@ import com.mahmoud.feelo.core.domain.repository.SettingsRepository
 import com.mahmoud.feelo.core.domain.usecase.AddChildUseCase
 import com.mahmoud.feelo.core.domain.usecase.CompleteOnboardingUseCase
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
+import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetWeeklyActivityUseCase
@@ -90,6 +91,7 @@ fun rememberDashboardViewModel(): DashboardViewModel {
                     grantExtras = koin.get<GrantExtraVideosUseCase>(),
                     observeAccess = koin.get<ObserveAccessUseCase>(),
                     connectBilling = koin.get<ConnectBillingUseCase>(),
+                    countVideos = koin.get<CountCollectionVideosUseCase>(),
                 )
             }
         },

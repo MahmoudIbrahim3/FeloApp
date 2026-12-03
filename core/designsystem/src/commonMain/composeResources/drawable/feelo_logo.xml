@@ -1,0 +1,38 @@
+<!-- Feelo logo (the elephant on purple), converted 1:1 from design/app-icon/filo_purple.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="#7A61D9"
+        android:pathData="M0,0h180v180h-180z" />
+    <path
+        android:fillColor="#5DAFDF"
+        android:pathData="M13.1,80a23.6,33.75 0 1,0 47.2,0a23.6,33.75 0 1,0 -47.2,0zM119.7,80a23.6,33.75 0 1,0 47.2,0a23.6,33.75 0 1,0 -47.2,0z" />
+    <path
+        android:fillColor="#FBD5C0"
+        android:pathData="M20.5,81.6a15,23.9 0 1,0 30,0a15,23.9 0 1,0 -30,0zM129.5,81.6a15,23.9 0 1,0 30,0a15,23.9 0 1,0 -30,0z" />
+    <path
+        android:fillColor="#8DCDF1"
+        android:strokeColor="#5DAFDF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="butt"
+        android:strokeLineJoin="round"
+        android:pathData="M81.8,118L82,126C83,139 92,151.2 107.5,151.2C118,151.2 126,146 128.8,140.5C131.5,134.5 127.5,128.2 121.5,128.2C116.5,128.2 114,131 111,132.8C106,135.6 100.5,134 99.2,129L98,118z" />
+    <path
+        android:fillColor="#8DCDF1"
+        android:pathData="M46.75,86.55a43.25,40.3 0 1,0 86.5,0a43.25,40.3 0 1,0 -86.5,0z" />
+    <path
+        android:strokeColor="#24446B"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M65.6,68.9Q72.1,64.3 78.6,68.9M101.4,68.9Q107.9,64.3 114.4,68.9" />
+    <path
+        android:fillColor="#17243A"
+        android:pathData="M65,83.25a7.25,7.25 0 1,0 14.5,0a7.25,7.25 0 1,0 -14.5,0zM100.5,83.25a7.25,7.25 0 1,0 14.5,0a7.25,7.25 0 1,0 -14.5,0z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M72.2,80.9a2.4,2.4 0 1,0 4.8,0a2.4,2.4 0 1,0 -4.8,0zM107.85,80.9a2.4,2.4 0 1,0 4.8,0a2.4,2.4 0 1,0 -4.8,0z" />
+</vector>

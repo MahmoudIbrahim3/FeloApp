@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.mahmoud.feelo.core.domain.repository.ProfileRepository
 import com.mahmoud.feelo.core.domain.repository.SettingsRepository
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
+import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
@@ -27,7 +28,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** One collection switch. Every collection is free. */
-data class CollectionToggle(val collection: Collection, val allowed: Boolean)
+/** One row of "المجموعات المسموحة": [videoCount] videos for the child's age band. */
+data class CollectionToggle(val collection: Collection, val allowed: Boolean, val videoCount: Int = 0)
 
 /** What the "+" after the child chips does. */
 enum class AddChildAction {
@@ -101,6 +103,7 @@ class DashboardViewModel(
     private val grantExtras: GrantExtraVideosUseCase,
     private val observeAccess: ObserveAccessUseCase,
     connectBilling: ConnectBillingUseCase,
+    private val countVideos: CountCollectionVideosUseCase,
 ) : ViewModel() {
 
     init {
@@ -126,12 +129,15 @@ class DashboardViewModel(
                 combine(
                     getQuota(selected.id),
                     getCollectionsForAge(selected.ageBand),
-                ) { quota, collections ->
+                    countVideos(selected.ageBand),
+                ) { quota, collections, counts ->
                     DashboardUiState.Content(
                         children = children,
                         selected = selected,
                         quota = quota,
-                        collections = collections.map { CollectionToggle(it, allowed = it.id in selected.allowedCollectionIds) },
+                        collections = collections.map {
+                            CollectionToggle(it, allowed = it.id in selected.allowedCollectionIds, videoCount = counts[it.id] ?: 0)
+                        },
                         lockedChildIds = children.mapNotNullTo(HashSet()) { c -> c.id.takeIf(access::isChildLocked) },
                         addChild = when {
                             access.canAddChild -> AddChildAction.Add

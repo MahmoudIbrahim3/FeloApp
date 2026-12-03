@@ -59,8 +59,9 @@ import org.jetbrains.compose.resources.stringResource
  * - [Primary]: yellow `accent` (every main call to action).
  * - [Soft]: light yellow `accentSoft` (the +1 / +3 grants).
  * - [Ink]: navy with white text (DoneToday's "ارجع للرئيسية", on the yellow celebration).
+ * - [Cream]: pale yellow `celebrate` with a thin `accentBorder` (the dashboard +1 / +3 grants).
  */
-enum class PrimaryButtonTone { Primary, Soft, Ink }
+enum class PrimaryButtonTone { Primary, Soft, Ink, Cream }
 
 /**
  * Main call to action. 56dp tall (primary child action size).
@@ -82,6 +83,7 @@ fun PrimaryButton(
         PrimaryButtonTone.Primary -> colors.accent to colors.onAccent
         PrimaryButtonTone.Soft -> colors.accentSoft to colors.onAccent
         PrimaryButtonTone.Ink -> colors.ink to colors.onDark
+        PrimaryButtonTone.Cream -> colors.celebrate to colors.onAccent
     }
     ButtonFrame(
         onClick = onClick,
@@ -89,7 +91,7 @@ fun PrimaryButton(
         enabled = enabled,
         background = background,
         contentColor = content,
-        border = null,
+        border = if (tone == PrimaryButtonTone.Cream) BorderStroke(1.dp, colors.accentBorder) else null,
         elevation = 0.dp,
         shape = shape,
     ) {

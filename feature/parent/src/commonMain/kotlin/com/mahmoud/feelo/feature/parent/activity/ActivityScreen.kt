@@ -1,6 +1,8 @@
 package com.mahmoud.feelo.feature.parent.activity
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,13 +24,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mahmoud.feelo.core.designsystem.component.Icon
 import com.mahmoud.feelo.core.designsystem.component.IconButtonLarge
 import com.mahmoud.feelo.core.designsystem.component.IconButtonTone
 import com.mahmoud.feelo.core.designsystem.component.PrimaryButton
-import com.mahmoud.feelo.core.designsystem.component.SecondaryButton
 import com.mahmoud.feelo.core.designsystem.component.Text
 import com.mahmoud.feelo.core.designsystem.component.VideoThumbnail
 import com.mahmoud.feelo.core.designsystem.component.WeekBarChart
@@ -47,11 +56,13 @@ import com.mahmoud.feelo.feature.parent.resources.act_avg_value
 import com.mahmoud.feelo.feature.parent.resources.act_chart_day
 import com.mahmoud.feelo.feature.parent.resources.act_chart_description
 import com.mahmoud.feelo.feature.parent.resources.act_hide
+import com.mahmoud.feelo.feature.parent.resources.act_hide_description
 import com.mahmoud.feelo.feature.parent.resources.act_hide_note
 import com.mahmoud.feelo.feature.parent.resources.act_limit_minutes
 import com.mahmoud.feelo.feature.parent.resources.act_limit_videos
 import com.mahmoud.feelo.feature.parent.resources.act_list_separator
 import com.mahmoud.feelo.feature.parent.resources.act_not_finished
+import com.mahmoud.feelo.feature.parent.resources.act_row_description
 import com.mahmoud.feelo.feature.parent.resources.act_row_meta
 import com.mahmoud.feelo.feature.parent.resources.act_subtitle
 import com.mahmoud.feelo.feature.parent.resources.act_subtitle_today
@@ -108,7 +119,6 @@ fun ActivityScreen(state: ActivityUiState, onEvent: (ActivityEvent) -> Unit, mod
                 .widthIn(max = 640.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = spacing.gutter, vertical = spacing.md),
-            verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             val content = state as? ActivityUiState.Content
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,7 +138,7 @@ fun ActivityScreen(state: ActivityUiState, onEvent: (ActivityEvent) -> Unit, mod
                                 if (content.showsWeek) Res.string.act_subtitle else Res.string.act_subtitle_today,
                                 content.activity.child.nickname,
                             ),
-                            style = FeeloTheme.typography.bodyMedium,
+                            style = FeeloTheme.typography.labelMedium,
                             color = colors.muted,
                         )
                     }
@@ -136,12 +146,15 @@ fun ActivityScreen(state: ActivityUiState, onEvent: (ActivityEvent) -> Unit, mod
             }
             if (content != null) {
                 val activity = content.activity
+                Spacer(Modifier.height(spacing.xl))
                 if (content.showsWeek) {
                     ChartCard(activity)
                 } else {
                     WeekLockedCard(onClick = { onEvent(ActivityEvent.SeeWeekClicked) })
                 }
+                Spacer(Modifier.height(28.dp))
                 TodaySection(activity.today, onHide = { onEvent(ActivityEvent.HideClicked(it)) })
+                Spacer(Modifier.height(spacing.md))
                 HideNote()
             }
         }
@@ -192,20 +205,30 @@ private fun ChartCard(activity: WeeklyActivity) {
 private fun WeekLockedCard(onClick: () -> Unit) {
     val colors = FeeloTheme.colors
     val spacing = FeeloTheme.spacing
-    Column(
-        Modifier.fillMaxWidth().background(colors.surface, FeeloTheme.shapes.card).padding(spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(spacing.sm),
-    ) {
+    Column(Modifier.fillMaxWidth().background(colors.surface, FeeloTheme.shapes.card).padding(spacing.lg)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(FeeloIcons.Chart, contentDescription = null, tint = colors.primary, size = 28.dp)
+            Box(
+                // 12dp corners.
+                Modifier.size(32.dp).background(colors.celebrate, FeeloTheme.shapes.thumbnail),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(FeeloIcons.Chart, contentDescription = null, tint = colors.ink, size = 20.dp)
+            }
             Spacer(Modifier.size(spacing.sm))
-            Text(stringResource(Res.string.act_week_locked_title), style = FeeloTheme.typography.titleMedium, color = colors.ink)
+            Text(
+                stringResource(Res.string.act_week_locked_title),
+                style = FeeloTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold),
+                color = colors.ink,
+            )
         }
+        Spacer(Modifier.height(spacing.sm))
         Text(stringResource(Res.string.act_week_locked_message), style = FeeloTheme.typography.bodyMedium, color = colors.muted)
+        Spacer(Modifier.height(spacing.md))
         PrimaryButton(
             text = stringResource(Res.string.act_week_locked_button),
             onClick = onClick,
             modifier = Modifier.fillMaxWidth(),
+            shape = FeeloTheme.shapes.card,
         )
     }
 }
@@ -221,48 +244,106 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
 @Composable
 private fun TodaySection(rows: List<WatchedToday>, onHide: (String) -> Unit) {
     val colors = FeeloTheme.colors
-    Row(Modifier.padding(top = FeeloTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(Res.string.act_today_title), style = FeeloTheme.typography.titleMedium, color = colors.ink, modifier = Modifier.weight(1f))
+    val spacing = FeeloTheme.spacing
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(Res.string.act_today_title),
+            style = FeeloTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+            color = colors.ink,
+            modifier = Modifier.weight(1f),
+        )
         if (rows.isNotEmpty()) {
             Text(
                 stringResource(
                     Res.string.act_today_attribution,
                     pluralStringResource(Res.plurals.dash_videos_watched, rows.size, rows.size.toString()),
                 ),
-                style = FeeloTheme.typography.bodySmall,
+                style = FeeloTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = colors.muted,
             )
         }
     }
+    Spacer(Modifier.height(spacing.md))
     if (rows.isEmpty()) {
-        Text(stringResource(Res.string.act_today_empty), style = FeeloTheme.typography.bodyLarge, color = colors.muted)
+        Box(Modifier.fillMaxWidth().background(colors.surface, FeeloTheme.shapes.card).padding(spacing.lg)) {
+            Text(stringResource(Res.string.act_today_empty), style = FeeloTheme.typography.bodyLarge, color = colors.muted)
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            rows.forEach { row -> WatchedRow(row, onHide = { onHide(row.video.youtubeId) }) }
+        }
     }
-    rows.forEach { row -> WatchedRow(row, onHide = { onHide(row.video.youtubeId) }) }
 }
 
+/** One video watched today: thumbnail, title, "collection · time", and a compact "اخفيه". */
 @Composable
 private fun WatchedRow(row: WatchedToday, onHide: () -> Unit) {
     val colors = FeeloTheme.colors
+    val spacing = FeeloTheme.spacing
     val time = timeLabel(row.startedAt)
     val meta = stringResource(Res.string.act_row_meta, row.collectionTitle, time).let {
         if (row.completed) it else stringResource(Res.string.act_row_meta, it, stringResource(Res.string.act_not_finished))
     }
+    val description = stringResource(Res.string.act_row_description, row.video.titleAr, meta)
     Row(
-        Modifier.fillMaxWidth().background(colors.surface, FeeloTheme.shapes.cardSmall).padding(FeeloTheme.spacing.sm),
+        Modifier.fillMaxWidth().background(colors.surface, FeeloTheme.shapes.card).padding(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         VideoThumbnail(
             thumbnailUrl = row.video.thumbnailUrl,
             durationSec = null,
+            // 16dp corners.
+            shape = FeeloTheme.shapes.iconButton,
             modifier = Modifier.size(width = 96.dp, height = 64.dp),
         )
-        Spacer(Modifier.size(FeeloTheme.spacing.md))
-        Column(Modifier.weight(1f)) {
-            Text(row.video.titleAr, style = FeeloTheme.typography.titleSmall, color = colors.ink, maxLines = 2)
-            Text(meta, style = FeeloTheme.typography.bodySmall, color = colors.muted, maxLines = 1)
+        Spacer(Modifier.size(spacing.sm))
+        // Screen readers hear "title، collection · time" once.
+        Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = description }) {
+            Text(
+                row.video.titleAr,
+                style = FeeloTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold),
+                color = colors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                meta,
+                style = FeeloTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        Spacer(Modifier.size(FeeloTheme.spacing.sm))
-        SecondaryButton(text = stringResource(Res.string.act_hide), onClick = onHide, icon = FeeloIcons.EyeOff)
+        Spacer(Modifier.size(spacing.sm))
+        HideButton(title = row.video.titleAr, onClick = onHide)
+    }
+}
+
+/** Compact soft-red "اخفيه": 48dp tall, sized to its content. Screen readers hear "اخفي {title}". */
+@Composable
+private fun HideButton(title: String, onClick: () -> Unit) {
+    val colors = FeeloTheme.colors
+    val shape = FeeloTheme.shapes.iconButton
+    val description = stringResource(Res.string.act_hide_description, title)
+    Row(
+        Modifier
+            .height(FeeloTheme.sizes.minTouchTarget)
+            .clip(shape)
+            .background(colors.dangerSoft)
+            .border(1.dp, colors.dangerBorder, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description }
+            .padding(horizontal = FeeloTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(FeeloIcons.EyeOff, contentDescription = null, tint = colors.danger, size = 16.dp)
+        Spacer(Modifier.size(FeeloTheme.spacing.xs))
+        Text(
+            stringResource(Res.string.act_hide),
+            style = FeeloTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold),
+            color = colors.danger,
+            maxLines = 1,
+        )
     }
 }
 
@@ -270,10 +351,10 @@ private fun WatchedRow(row: WatchedToday, onHide: () -> Unit) {
 private fun HideNote() {
     val colors = FeeloTheme.colors
     Row(
-        Modifier.fillMaxWidth().background(colors.celebrate, FeeloTheme.shapes.cardSmall).padding(FeeloTheme.spacing.lg),
-        verticalAlignment = Alignment.CenterVertically,
+        Modifier.fillMaxWidth().background(colors.celebrate, FeeloTheme.shapes.card).padding(FeeloTheme.spacing.lg),
+        verticalAlignment = Alignment.Top,
     ) {
-        Icon(FeeloIcons.Info, contentDescription = null, tint = colors.ink, size = 22.dp)
+        Icon(FeeloIcons.Info, contentDescription = null, tint = colors.ink, size = 20.dp)
         Spacer(Modifier.size(FeeloTheme.spacing.sm))
         Text(stringResource(Res.string.act_hide_note), style = FeeloTheme.typography.bodyMedium, color = colors.ink)
     }
@@ -292,7 +373,7 @@ private val DAY_NAMES: Map<DayOfWeek, StringResource> = mapOf(
     DayOfWeek.SUNDAY to Res.string.day_sun,
 )
 
-/** "4:15 م": 12-hour clock with ص / م, Arabic-Indic digits. */
+/** "4:15 م": 12-hour clock with ص / م, Western digits. */
 @Composable
 private fun timeLabel(time: LocalTime): String {
     val hour12 = (time.hour % 12).let { if (it == 0) 12 else it }

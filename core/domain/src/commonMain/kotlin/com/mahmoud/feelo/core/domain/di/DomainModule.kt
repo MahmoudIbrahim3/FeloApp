@@ -7,6 +7,7 @@ import com.mahmoud.feelo.core.domain.parent.UnlockWithPinUseCase
 import com.mahmoud.feelo.core.domain.usecase.AddChildUseCase
 import com.mahmoud.feelo.core.domain.usecase.CompleteOnboardingUseCase
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
+import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
@@ -59,6 +60,7 @@ val domainModule: Module = module {
 
     // Onboarding and parent mode
     factoryOf(::GetCollectionsForAgeUseCase)
+    factoryOf(::CountCollectionVideosUseCase)
     factoryOf(::AddChildUseCase)
     factoryOf(::CompleteOnboardingUseCase)
     factoryOf(::UpdateChildSettingsUseCase)

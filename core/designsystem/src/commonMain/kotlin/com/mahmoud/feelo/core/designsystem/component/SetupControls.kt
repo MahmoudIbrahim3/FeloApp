@@ -71,19 +71,36 @@ fun AgeBand.years(): Pair<Int, Int> = when (this) {
     AgeBand.A9_12 -> 9 to 12
 }
 
-/** "6–8 سنين", or "9–12 سنة" (Arabic uses the singular after ten). */
+/**
+ * "6–8 سنين", or "9–12 سنة" (Arabic uses the singular after ten).
+ * [isolated] wraps "6–8" in a left-to-right isolate, so next to Arabic text (e.g. after a name)
+ * it always reads "6–8" and never merges with the words around it.
+ */
 @Composable
-fun ageBandLabel(band: AgeBand): String {
+fun ageBandLabel(band: AgeBand, isolated: Boolean = false): String {
     val (from, to) = band.years()
     val res = if (to >= 10) Res.string.ds_age_years_ten_plus else Res.string.ds_age_years
-    return stringResource(res, from.toString(), to.toString())
+    // The format is "%1$s–%2$s …": opening the isolate before "from" and closing it after "to"
+    // isolates the whole range, dash included.
+    return if (isolated) {
+        stringResource(res, LTR_ISOLATE + from, "$to$POP_ISOLATE")
+    } else {
+        stringResource(res, from.toString(), to.toString())
+    }
 }
 
-/** "6–8" without the unit, for sentences like "مناسبة لسن 6–8". */
-fun ageBandRange(band: AgeBand): String {
+/** "6–8" without the unit, for sentences like "مناسبة لسن 6–8". [isolated]: see [ageBandLabel]. */
+fun ageBandRange(band: AgeBand, isolated: Boolean = false): String {
     val (from, to) = band.years()
-    return "$from–$to"
+    return if (isolated) ltrIsolate("$from–$to") else "$from–$to"
 }
+
+/** Wraps [text] (numbers like "6–8" or "+3") in a left-to-right isolate for RTL sentences. */
+fun ltrIsolate(text: String): String = "$LTR_ISOLATE$text$POP_ISOLATE"
+
+/** Unicode LEFT-TO-RIGHT ISOLATE and POP DIRECTIONAL ISOLATE. */
+private const val LTR_ISOLATE = "\u2066"
+private const val POP_ISOLATE = "\u2069"
 
 /**
  * Daily limit: 3 / 5 / 10 videos or "بالوقت". Choosing بالوقت shows a second row of minute
