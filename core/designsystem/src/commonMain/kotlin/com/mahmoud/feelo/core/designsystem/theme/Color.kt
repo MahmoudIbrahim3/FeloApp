@@ -29,6 +29,10 @@ data class FeeloColors(
     val divider: Color = Color(0xFFE3E9F1),
     val success: Color = Color(0xFF1F7A4A),
     val danger: Color = Color(0xFFB23A26),
+    /** Favorite heart red (filled hearts on Favorites and the empty state). Brighter than [danger]. */
+    val heart: Color = Color(0xFFE2604A),
+    /** Dark amber text on [accentSoft] (the Favorites count pill). */
+    val accentDeep: Color = Color(0xFF7A4E00),
     /** Soft red fill of a small destructive button (Activity "اخفيه"), [danger] text on it. */
     val dangerSoft: Color = Color(0xFFFDF0EE),
     /** Border of a [dangerSoft] button. */

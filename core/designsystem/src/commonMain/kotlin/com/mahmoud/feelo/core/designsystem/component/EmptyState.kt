@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,8 @@ fun EmptyState(
     message: String,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
+    /** The icon's color on its pale circle; yellow by default (Favorites uses the heart red). */
+    iconTint: Color = FeeloTheme.colors.accent,
 ) {
     val colors = FeeloTheme.colors
     Column(
@@ -46,7 +49,7 @@ fun EmptyState(
                 .background(colors.celebrate, FeeloTheme.shapes.pill),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = colors.accent, size = 44.dp)
+            Icon(icon, contentDescription = null, tint = iconTint, size = 44.dp)
         }
         Spacer(Modifier.height(FeeloTheme.spacing.lg))
         Text(

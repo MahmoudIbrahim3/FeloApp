@@ -12,6 +12,7 @@ import com.mahmoud.feelo.core.designsystem.resources.ic_eye_off
 import com.mahmoud.feelo.core.designsystem.resources.ic_heart
 import com.mahmoud.feelo.core.designsystem.resources.ic_heart_filled
 import com.mahmoud.feelo.core.designsystem.resources.ic_house
+import com.mahmoud.feelo.core.designsystem.resources.ic_house_filled
 import com.mahmoud.feelo.core.designsystem.resources.ic_image
 import com.mahmoud.feelo.core.designsystem.resources.ic_info
 import com.mahmoud.feelo.core.designsystem.resources.ic_leaf
@@ -44,6 +45,7 @@ object FeeloIcons {
     val Close = FeeloIcon(Res.drawable.ic_x)
     val Lock = FeeloIcon(Res.drawable.ic_lock)
     val Home = FeeloIcon(Res.drawable.ic_house)
+    val HomeFilled = FeeloIcon(Res.drawable.ic_house_filled)
     val Heart = FeeloIcon(Res.drawable.ic_heart)
     val HeartFilled = FeeloIcon(Res.drawable.ic_heart_filled)
     /** Media icons are not mirrored in RTL. */

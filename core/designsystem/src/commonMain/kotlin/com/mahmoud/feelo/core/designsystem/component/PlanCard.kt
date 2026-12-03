@@ -55,13 +55,13 @@ fun PlanCard(
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 72.dp)
+                .heightIn(min = 64.dp)
                 .clip(shape)
                 .background(colors.surface)
                 .border(if (selected) 3.dp else 1.5.dp, borderColor, shape)
                 .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
                 .disabledFade(enabled)
-                .padding(horizontal = FeeloTheme.spacing.xl, vertical = FeeloTheme.spacing.md),
+                .padding(horizontal = FeeloTheme.spacing.lg, vertical = FeeloTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(FeeloTheme.spacing.md),
         ) {

@@ -124,7 +124,10 @@ fun PaywallScreen(state: PaywallUiState, onEvent: (PaywallEvent) -> Unit, modifi
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
-            Modifier.fillMaxSize().widthIn(max = 560.dp).padding(horizontal = spacing.gutter, vertical = spacing.md),
+            Modifier
+                .fillMaxSize()
+                .widthIn(max = 560.dp)
+                .padding(start = spacing.gutter, end = spacing.gutter, top = spacing.xs, bottom = spacing.sm),
         ) {
             TopBar(showRestore = state.subscription == null && !state.needsConsent, enabled = state.busy == null, onEvent = onEvent)
             val subscription = state.subscription
@@ -153,13 +156,18 @@ private fun TopBar(showRestore: Boolean, enabled: Boolean, onEvent: (PaywallEven
     }
 }
 
+/**
+ * Sized to fit one phone screen with both plans, the button and the legal text, so nothing
+ * scrolls. The scroll stays only as a fallback (very small screens, large font scales), so the
+ * plans and the auto-renew text are never cut off.
+ */
 @Composable
 private fun ColumnScope.PlansContent(state: PaywallUiState, onEvent: (PaywallEvent) -> Unit) {
     val colors = FeeloTheme.colors
     val spacing = FeeloTheme.spacing
     Column(
-        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = spacing.md),
-        verticalArrangement = Arrangement.spacedBy(spacing.md),
+        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = spacing.xs, bottom = spacing.xxs),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         Text(
             text = stringResource(Res.string.paywall_badge),
@@ -167,7 +175,7 @@ private fun ColumnScope.PlansContent(state: PaywallUiState, onEvent: (PaywallEve
             color = colors.onAccent,
             modifier = Modifier
                 .background(colors.accent, FeeloTheme.shapes.pill)
-                .padding(horizontal = spacing.md, vertical = spacing.xs),
+                .padding(horizontal = spacing.md, vertical = spacing.xxs),
         )
         Text(
             text = stringResource(Res.string.paywall_title),
@@ -175,12 +183,14 @@ private fun ColumnScope.PlansContent(state: PaywallUiState, onEvent: (PaywallEve
             color = colors.ink,
             modifier = Modifier.semantics { heading() },
         )
-        Benefit(stringResource(Res.string.paywall_benefit_children, state.maxChildren.toString()))
-        Benefit(stringResource(Res.string.paywall_benefit_activity))
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            Benefit(stringResource(Res.string.paywall_benefit_children, state.maxChildren.toString()))
+            Benefit(stringResource(Res.string.paywall_benefit_activity))
+        }
         // Every video is free (YouTube Developer Policies III.F.3.a); said plainly, so no parent
         // thinks the subscription buys content.
         Text(stringResource(Res.string.paywall_videos_free), style = FeeloTheme.typography.bodyMedium, color = colors.muted)
-        Spacer(Modifier.height(spacing.xs))
+        Spacer(Modifier.height(spacing.xxs))
         val offering = state.offering
         when {
             state.needsConsent -> ConsentCard(onEvent)
@@ -223,25 +233,27 @@ private fun Benefit(text: String) {
 @Composable
 private fun Plans(offering: Offering, state: PaywallUiState, onEvent: (PaywallEvent) -> Unit) {
     val enabled = state.busy == null
-    offering.annual?.let { plan ->
-        PlanCard(
-            title = stringResource(Res.string.paywall_plan_annual),
-            price = plan.price,
-            selected = state.selectedPlan?.period == PlanPeriod.Annual,
-            onClick = { onEvent(PaywallEvent.SelectPlan(PlanPeriod.Annual)) },
-            detail = plan.pricePerMonth?.let { stringResource(Res.string.paywall_per_month, it) },
-            badge = state.savingsPercent?.let { stringResource(Res.string.paywall_save, it.toString()) },
-            enabled = enabled,
-        )
-    }
-    offering.monthly?.let { plan ->
-        PlanCard(
-            title = stringResource(Res.string.paywall_plan_monthly),
-            price = plan.price,
-            selected = state.selectedPlan?.period == PlanPeriod.Monthly,
-            onClick = { onEvent(PaywallEvent.SelectPlan(PlanPeriod.Monthly)) },
-            enabled = enabled,
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(FeeloTheme.spacing.sm)) {
+        offering.annual?.let { plan ->
+            PlanCard(
+                title = stringResource(Res.string.paywall_plan_annual),
+                price = plan.price,
+                selected = state.selectedPlan?.period == PlanPeriod.Annual,
+                onClick = { onEvent(PaywallEvent.SelectPlan(PlanPeriod.Annual)) },
+                detail = plan.pricePerMonth?.let { stringResource(Res.string.paywall_per_month, it) },
+                badge = state.savingsPercent?.let { stringResource(Res.string.paywall_save, it.toString()) },
+                enabled = enabled,
+            )
+        }
+        offering.monthly?.let { plan ->
+            PlanCard(
+                title = stringResource(Res.string.paywall_plan_monthly),
+                price = plan.price,
+                selected = state.selectedPlan?.period == PlanPeriod.Monthly,
+                onClick = { onEvent(PaywallEvent.SelectPlan(PlanPeriod.Monthly)) },
+                enabled = enabled,
+            )
+        }
     }
 }
 
@@ -266,7 +278,7 @@ private fun BottomActions(state: PaywallUiState, onEvent: (PaywallEvent) -> Unit
     val plan = state.selectedPlan
     // Local copy: Plan is from core:model, so Kotlin can't smart-cast plan.trial after a null check.
     val trial = plan?.trial
-    Column(Modifier.fillMaxWidth().padding(top = spacing.xs), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+    Column(Modifier.fillMaxWidth().padding(top = spacing.xs), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
         state.message?.let { message ->
             Text(
                 text = stringResource(message.text()),

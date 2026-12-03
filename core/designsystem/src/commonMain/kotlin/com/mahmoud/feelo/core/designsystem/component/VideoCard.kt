@@ -51,8 +51,8 @@ import org.jetbrains.compose.resources.stringResource
  * Video card: real YouTube thumbnail, the official YouTube attribution (always drawn, see
  * [VideoThumbnail]), duration badge, optional watch progress, and the title underneath.
  *
- * Layout in RTL (matches HomeFeed / Favorites): attribution top-end, optional [action]
- * (e.g. favorite heart) top-start, duration bottom-start, progress fills from the start edge.
+ * Layout in RTL (matches the store designs): attribution top-end and duration bottom-end (both on
+ * the left), optional [action] top-start, progress fills from the start edge.
  *
  * @param progress 0..1 watch progress, or null to hide the bar.
  * @param placeholderColor background shown while the thumbnail loads or when [thumbnailUrl] is null.
@@ -172,7 +172,8 @@ fun VideoThumbnail(
             DurationBadge(
                 durationSec = durationSec,
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
+                    // Bottom-end: the left corner in RTL, under the YouTube badge.
+                    .align(Alignment.BottomEnd)
                     .padding(start = spacing.xs, end = spacing.xs, bottom = spacing.xs + if (progress != null) 6.dp else 0.dp),
             )
         }

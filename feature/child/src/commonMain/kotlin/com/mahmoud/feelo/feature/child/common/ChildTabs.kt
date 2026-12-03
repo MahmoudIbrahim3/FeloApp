@@ -141,7 +141,7 @@ private fun TabItem(
     val interaction = remember { MutableInteractionSource() }
     val label = stringResource(if (tab == ChildTab.Home) Res.string.child_nav_home else Res.string.child_nav_favorites)
     val icon: FeeloIcon = when (tab) {
-        ChildTab.Home -> FeeloIcons.Home
+        ChildTab.Home -> if (selected) FeeloIcons.HomeFilled else FeeloIcons.Home
         ChildTab.Favorites -> if (selected) FeeloIcons.HeartFilled else FeeloIcons.Heart
     }
     Column(
