@@ -95,10 +95,17 @@ subscription group, annual = level 1, intro offer: free 1 week); Google Play sub
 Keys go in `local.properties` (gitignored) or CI env, never in git:
 
 ```properties
-revenuecat.androidApiKey=goog_...     # FEELO_RC_ANDROID_KEY
-revenuecat.iosApiKey=appl_...         # FEELO_RC_IOS_KEY
-revenuecat.testStoreApiKey=test_...   # FEELO_RC_TEST_KEY, optional, debug builds only
+# CI: FEELO_RC_ANDROID_KEY
+revenuecat.androidApiKey=goog_...
+# CI: FEELO_RC_IOS_KEY
+revenuecat.iosApiKey=appl_...
+# CI: FEELO_RC_TEST_KEY. Optional, debug builds only.
+revenuecat.testStoreApiKey=test_...
 ```
+
+Put each key alone on its line: `.properties` files have no end-of-line comments, so anything
+after the key would become part of it. The build keeps only the first word of each RevenueCat
+key, so a stray note can't break billing, but don't rely on it.
 
 - No key: billing is off (`NoStoreBillingRepository`): the app stays on the free plan and the
   paywall says the subscription is not available. Tests and previews always run this way.

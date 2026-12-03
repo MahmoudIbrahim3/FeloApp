@@ -24,20 +24,28 @@ kotlin {
 }
 
 // RevenueCat public SDK keys. Not secret, but never committed: put them in local.properties
-// (gitignored)
+// (gitignored), one key per line with nothing after it (.properties has no end-of-line comments):
 //   revenuecat.androidApiKey=goog_...
 //   revenuecat.iosApiKey=appl_...
-//   revenuecat.testStoreApiKey=test_...   (optional, debug builds only)
-// or set FEELO_RC_ANDROID_KEY / FEELO_RC_IOS_KEY / FEELO_RC_TEST_KEY (CI). Empty values
+//   revenuecat.testStoreApiKey=test_...
+// The Test Store key is optional and used in debug builds only.
+// Or set FEELO_RC_ANDROID_KEY / FEELO_RC_IOS_KEY / FEELO_RC_TEST_KEY (CI). Empty values
 // still build; the app then uses a fake store and logs a warning.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
-fun billingSetting(property: String, env: String): String =
-    providers.environmentVariable(env).orNull?.takeIf { it.isNotBlank() }
-        ?: localProperties.getProperty(property)?.trim().orEmpty()
+/**
+ * The key from the env var, else from local.properties. Keys never contain whitespace, so only the
+ * first word counts: a note pasted after the key on the same line (e.g. "test_abc  (debug only)")
+ * would otherwise become part of the key, and RevenueCat would answer "Invalid API Key".
+ */
+fun billingSetting(property: String, env: String): String {
+    val raw = providers.environmentVariable(env).orNull?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty(property).orEmpty()
+    return raw.trim().split(Regex("\\s+")).first()
+}
 
 buildkonfig {
     packageName = "com.mahmoud.feelo.core.billing.config"

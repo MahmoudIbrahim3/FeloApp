@@ -83,6 +83,8 @@ internal class RevenueCatBillingRepository(
         if (started) return
         started = true
         Purchases.logLevel = if (debugLogs) LogLevel.DEBUG else LogLevel.WARN
+        // Which kind of key only (test_ / goog_ / appl_), never the key itself.
+        debugLog("configuring RevenueCat with the ${apiKey.substringBefore('_')}_ key")
         if (!Purchases.isConfigured) {
             Purchases.configure(apiKey) {
                 appUserId = null
@@ -116,6 +118,7 @@ internal class RevenueCatBillingRepository(
         try {
             publish(Purchases.sharedInstance.awaitCustomerInfo(policy))
         } catch (e: PurchasesException) {
+            debugLog("customer info failed: ${e.error}")
             // Keep the last known access (the SDK caches it); only an unknown start becomes free.
             _entitlement.compareAndSet(Entitlement.Unknown, Entitlement.Free)
         }
@@ -143,16 +146,30 @@ internal class RevenueCatBillingRepository(
     }
 
     override suspend fun offering(): Offering? {
-        if (!started) return null
+        if (!started) {
+            debugLog("offering() before start(): RevenueCat is not configured (no consent yet?)")
+            return null
+        }
         val offerings = try {
             Purchases.sharedInstance.awaitOfferings()
         } catch (e: PurchasesException) {
+            debugLog("offerings failed: ${e.error}")
             return null
         }
-        val current = offerings[RevenueCatIds.OFFERING] ?: offerings.current ?: return null
+        val current = offerings[RevenueCatIds.OFFERING] ?: offerings.current
+        if (current == null) {
+            debugLog("no '${RevenueCatIds.OFFERING}' offering and no current one; offerings: ${offerings.all.keys}")
+            return null
+        }
         val monthly = current[RevenueCatIds.MONTHLY] ?: current.monthly
         val annual = current[RevenueCatIds.ANNUAL] ?: current.annual
-        if (monthly == null && annual == null) return null
+        if (monthly == null && annual == null) {
+            debugLog(
+                "offering '${current.identifier}' has no ${RevenueCatIds.MONTHLY} or ${RevenueCatIds.ANNUAL} package; " +
+                    "packages: ${current.availablePackages.map { it.identifier }}",
+            )
+            return null
+        }
 
         val eligible = appStoreTrialEligibility(listOfNotNull(monthly, annual).map { it.storeProduct })
         packages = listOfNotNull(monthly, annual).associateBy { it.identifier }
@@ -182,8 +199,14 @@ internal class RevenueCatBillingRepository(
             publish(result.customerInfo)
             PurchaseOutcome.Success(entitlement.value)
         } catch (e: PurchasesTransactionException) {
-            if (e.userCancelled) PurchaseOutcome.Cancelled else e.code.toOutcome()
+            if (e.userCancelled) {
+                PurchaseOutcome.Cancelled
+            } else {
+                debugLog("purchase failed: ${e.error}")
+                e.code.toOutcome()
+            }
         } catch (e: PurchasesException) {
+            debugLog("purchase failed: ${e.error}")
             e.code.toOutcome()
         }
     }
@@ -196,7 +219,17 @@ internal class RevenueCatBillingRepository(
         val value = entitlement.value
         if (value.isFull) PurchaseOutcome.Success(value) else PurchaseOutcome.NothingToRestore
     } catch (e: PurchasesException) {
+        debugLog("restore failed: ${e.error}")
         e.code.toOutcome()
+    }
+
+    /**
+     * Debug builds only: why a store call gave up, which the app otherwise shows only as
+     * "الاشتراك مش متاح دلوقتي". Android: Logcat (tag System.out); iOS: the Xcode console.
+     * Errors carry codes and messages, never user data.
+     */
+    private fun debugLog(message: String) {
+        if (debugLogs) println("Feelo billing: $message")
     }
 
     private companion object {
