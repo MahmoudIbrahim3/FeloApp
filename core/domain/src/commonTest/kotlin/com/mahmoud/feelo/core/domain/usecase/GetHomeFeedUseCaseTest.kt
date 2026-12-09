@@ -229,7 +229,7 @@ class GetHomeFeedUseCaseTest {
         val videos = (1..5).map { video("L$it", "letters", it) }
         val shelf = GetHomeFeedUseCase.shelf(collection("letters", 1), videos, setOf("L1", "L3"), emptySet())
 
-        assertEquals(listOf("L2", "L4"), shelf?.videos?.map { it.youtubeId })
+        assertEquals(listOf("L2", "L4", "L5"), shelf?.videos?.map { it.youtubeId })
     }
 
     @Test
@@ -240,8 +240,8 @@ class GetHomeFeedUseCaseTest {
             GetHomeFeedUseCase.shelf(letters, videos, finished, emptySet())?.videos?.map { it.youtubeId }
         }
 
-        assertEquals(listOf("L5", "L1"), ids(setOf("L1", "L2", "L3", "L4")))
-        assertEquals(listOf("L1", "L2"), ids(videos.map { it.youtubeId }.toSet()))
+        assertEquals(listOf("L5", "L1", "L2"), ids(setOf("L1", "L2", "L3", "L4")))
+        assertEquals(listOf("L1", "L2", "L3"), ids(videos.map { it.youtubeId }.toSet()))
     }
 
     @Test
@@ -250,7 +250,7 @@ class GetHomeFeedUseCaseTest {
         val videos = (1..5).map { video("L$it", "letters", it) }
 
         assertEquals(
-            listOf("L3", "L4"),
+            listOf("L3", "L4", "L5"),
             GetHomeFeedUseCase.shelf(letters, videos, emptySet(), setOf("L1", "L2"))?.videos?.map { it.youtubeId },
         )
         assertNull(GetHomeFeedUseCase.shelf(letters, videos.take(2), emptySet(), setOf("L1", "L2")))

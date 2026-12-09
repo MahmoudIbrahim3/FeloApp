@@ -33,7 +33,7 @@ data class HomeFeed(
     val newToday: List<Video>,
     /**
      * One shelf per visible collection, in catalog order: up to [GetHomeFeedUseCase.SHELF_SIZE]
-     * videos next in line. Videos already in [continueWatching] or [newToday] are left out, so
+     * videos next in line (a tablet row; the phone layout shows the first 2). Videos already in [continueWatching] or [newToday] are left out, so
      * nothing appears twice on Home; a collection with nothing left has no shelf.
      */
     val shelves: List<Shelf>,
@@ -95,7 +95,8 @@ class GetHomeFeedUseCase(
         const val HISTORY_WINDOW_DAYS = 7
         const val MIN_CONTINUE_SEC = 5
         const val NEW_TODAY_SIZE = 3
-        const val SHELF_SIZE = 2
+        /** The most a shelf holds: one tablet row of 3. Phones show fewer (see HomeContent). */
+        const val SHELF_SIZE = 3
 
         /**
          * The next [SHELF_SIZE] videos of one collection, like episodes of a series: the first

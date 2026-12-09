@@ -126,7 +126,7 @@ fun HomeLoading(modifier: Modifier = Modifier) {
  * covers (the only sideways row), the continue card, today's 3 picks, then one section per
  * collection (its name, "الكل", and its next 2 videos). No video appears twice, and the list
  * ends after the last section (no infinite feed). Tablet: the same order in three columns, so
- * today's picks fill one row and each collection section one row (2 cards); the header stays
+ * today's picks fill one row and each collection section one row (3 cards); the header stays
  * one line and the continue card is a short horizontal one, so at least two rows of videos fit
  * on screen.
  */
@@ -235,7 +235,9 @@ fun HomeContent(
                     modifier = titleGap,
                 )
             }
-            gridItems(shelf.videos, key = { "${collection.id}/${it.youtubeId}" }) { video ->
+            // The feed gives up to 3 (one tablet row); a phone shows the first 2.
+            val videos = if (expanded) shelf.videos else shelf.videos.take(PHONE_SHELF_SIZE)
+            gridItems(videos, key = { "${collection.id}/${it.youtubeId}" }) { video ->
                 // The section title already names the collection, so the card doesn't repeat it.
                 HomeVideoCard(
                     video = video,
@@ -422,6 +424,9 @@ private val HeaderCircleSize = 52.dp
 
 /** Collection covers on Home. */
 private val HomeCoverSize = 88.dp
+
+/** Videos per collection section on a phone; a tablet shows the whole shelf (3). */
+private const val PHONE_SHELF_SIZE = 2
 
 /** Tablet hero: horizontal card, thumbnail on the start side, title and the play button beside it. */
 @Composable
