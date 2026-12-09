@@ -16,6 +16,13 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
+# Navigation typed routes: an enum argument (GateDest.purpose: GatePurpose, PlayerDest.source:
+# WatchSource) is resolved at runtime with Class.forName(<fully qualified name>) and its constants
+# by name. If R8 renames or unboxes the enum, building the NavHost crashes at launch with
+# "Cannot find class with name com.mahmoud.feelo.navigation.GatePurpose" (Play rejection,
+# version code 5). Keep every app enum's class and constant names so future route enums are safe too.
+-keep enum com.mahmoud.feelo.** { *; }
+
 # Ktor / supabase-kt: optional JVM-only classes that are never present on Android.
 -dontwarn org.slf4j.impl.StaticLoggerBinder
 -dontwarn java.lang.management.**
