@@ -6,9 +6,10 @@ package com.mahmoud.feelo.core.model
  * Terms of Service and Google's Privacy Policy (YouTube API Services Terms III.A.2), and the
  * support email shown on the About screen.
  *
- * The pages are the static files in `legal-site/`, served from Cloudflare at feelo.clipdownapp.com.
+ * The pages are the static files in `legal-site/`, served from Cloudflare at feelokids.com.
  * The same URLs go into App Store Connect (App Information) and Play Console (Store listing); if
- * they ever move, keep the old addresses working for older app versions.
+ * they ever move, keep the old addresses working for older app versions (feelo.clipdownapp.com,
+ * used up to 1.6, redirects here).
  */
 data class LegalLinks(
     val terms: String,
@@ -22,8 +23,8 @@ data class LegalLinks(
         const val GOOGLE_PRIVACY: String = "https://policies.google.com/privacy"
 
         val Default: LegalLinks = LegalLinks(
-            terms = "https://feelo.clipdownapp.com/terms",
-            privacy = "https://feelo.clipdownapp.com/privacy",
+            terms = "https://feelokids.com/terms",
+            privacy = "https://feelokids.com/privacy",
             supportEmail = "feelokidsapp@gmail.com",
         )
     }
