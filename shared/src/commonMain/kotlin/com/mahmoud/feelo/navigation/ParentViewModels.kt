@@ -22,6 +22,7 @@ import com.mahmoud.feelo.core.domain.usecase.GetWeeklyActivityUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.HideVideoUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
+import com.mahmoud.feelo.core.domain.usecase.SyncCatalogUseCase
 import com.mahmoud.feelo.core.domain.usecase.UpdateChildSettingsUseCase
 import com.mahmoud.feelo.feature.onboarding.OnboardingMode
 import com.mahmoud.feelo.feature.onboarding.OnboardingViewModel
@@ -50,6 +51,7 @@ fun rememberOnboardingViewModel(owner: ViewModelStoreOwner, mode: OnboardingMode
                     getCollectionsForAge = koin.get<GetCollectionsForAgeUseCase>(),
                     completeOnboarding = koin.get<CompleteOnboardingUseCase>(),
                     addChild = koin.get<AddChildUseCase>(),
+                    syncCatalog = koin.get<SyncCatalogUseCase>(),
                 )
             }
         },

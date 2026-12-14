@@ -42,8 +42,10 @@ import com.mahmoud.feelo.core.designsystem.component.DailyLimitPicker
 import com.mahmoud.feelo.core.designsystem.component.PinDots
 import com.mahmoud.feelo.core.designsystem.component.PinPad
 import com.mahmoud.feelo.core.designsystem.component.PrimaryButton
+import com.mahmoud.feelo.core.designsystem.component.SecondaryButton
 import com.mahmoud.feelo.core.designsystem.component.Text
 import com.mahmoud.feelo.core.designsystem.component.ageBandRange
+import com.mahmoud.feelo.core.designsystem.component.nameIsolate
 import com.mahmoud.feelo.core.designsystem.icon.FeeloIcons
 import com.mahmoud.feelo.core.designsystem.preview.FeeloPreview
 import com.mahmoud.feelo.core.designsystem.theme.FeeloTheme
@@ -66,6 +68,9 @@ import com.mahmoud.feelo.feature.onboarding.resources.onb_child_name_placeholder
 import com.mahmoud.feelo.feature.onboarding.resources.onb_child_subtitle
 import com.mahmoud.feelo.feature.onboarding.resources.onb_child_title
 import com.mahmoud.feelo.feature.onboarding.resources.onb_collections_empty
+import com.mahmoud.feelo.feature.onboarding.resources.onb_collections_failed
+import com.mahmoud.feelo.feature.onboarding.resources.onb_collections_loading
+import com.mahmoud.feelo.feature.onboarding.resources.onb_collections_retry
 import com.mahmoud.feelo.feature.onboarding.resources.onb_collections_subtitle
 import com.mahmoud.feelo.feature.onboarding.resources.onb_collections_title
 import com.mahmoud.feelo.feature.onboarding.resources.onb_consent_agree
@@ -230,7 +235,7 @@ fun ChildSetupScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) -> Uni
             text = if (name.isEmpty()) {
                 stringResource(Res.string.onb_child_age_hint)
             } else {
-                stringResource(Res.string.onb_child_age_hint_named, name)
+                stringResource(Res.string.onb_child_age_hint_named, nameIsolate(name))
             },
             style = FeeloTheme.typography.bodyMedium,
             color = FeeloTheme.colors.muted,
@@ -250,8 +255,8 @@ fun SetupCollectionsScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) 
         title = stringResource(Res.string.onb_collections_title),
         subtitle = stringResource(
             Res.string.onb_collections_subtitle,
-            state.nickname.trim(),
-            state.ageBand?.let(::ageBandRange).orEmpty(),
+            nameIsolate(state.nickname.trim()),
+            state.ageBand?.let { ageBandRange(it, isolated = true) }.orEmpty(),
         ),
         onBack = { onEvent(OnboardingEvent.BackClicked) },
         modifier = modifier,
@@ -278,7 +283,20 @@ fun SetupCollectionsScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) 
         },
     ) {
         if (state.collections.isEmpty()) {
-            Text(stringResource(Res.string.onb_collections_empty), style = FeeloTheme.typography.bodyLarge, color = colors.muted)
+            // Nothing to select means Finish stays disabled: always offer a way to fetch again.
+            Text(
+                text = stringResource(if (state.catalogFailed) Res.string.onb_collections_failed else Res.string.onb_collections_empty),
+                style = FeeloTheme.typography.bodyLarge,
+                color = colors.muted,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            Spacer(Modifier.height(spacing.md))
+            SecondaryButton(
+                text = stringResource(if (state.catalogLoading) Res.string.onb_collections_loading else Res.string.onb_collections_retry),
+                onClick = { onEvent(OnboardingEvent.RetryCatalog) },
+                enabled = !state.catalogLoading,
+                modifier = Modifier.fillMaxWidth(),
+            )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 state.collections.chunked(2).forEach { row ->
@@ -408,6 +426,15 @@ private fun SetupCollectionsPreview() = FeeloPreview {
 @Composable
 private fun SetupCollectionsEmptyPreview() = FeeloPreview {
     SetupCollectionsScreen(OnboardingUiState(OnboardingMode.AddChild, nickname = PREVIEW_NICKNAME, ageBand = AgeBand.A3_5), {})
+}
+
+@Preview
+@Composable
+private fun SetupCollectionsOfflinePreview() = FeeloPreview {
+    SetupCollectionsScreen(
+        OnboardingUiState(OnboardingMode.FirstRun, nickname = "Logy", ageBand = AgeBand.A6_8, catalogFailed = true),
+        {},
+    )
 }
 
 // endregion

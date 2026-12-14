@@ -5,11 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.mahmoud.feelo.core.designsystem.component.AvatarColors
 import com.mahmoud.feelo.core.domain.parent.PIN_LENGTH
 import com.mahmoud.feelo.core.domain.usecase.AddChildUseCase
+import com.mahmoud.feelo.core.domain.usecase.CatalogSync
 import com.mahmoud.feelo.core.domain.usecase.CompleteOnboardingUseCase
 import com.mahmoud.feelo.core.domain.usecase.DailyLimitOptions
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.NICKNAME_MAX_LENGTH
 import com.mahmoud.feelo.core.domain.usecase.NewChild
+import com.mahmoud.feelo.core.domain.usecase.SyncCatalogUseCase
 import com.mahmoud.feelo.core.domain.usecase.isValidNickname
 import com.mahmoud.feelo.core.model.AgeBand
 import com.mahmoud.feelo.core.model.Collection
@@ -62,6 +64,10 @@ data class OnboardingUiState(
     val saving: Boolean = false,
     /** Saving failed; the parent can try again. */
     val saveFailed: Boolean = false,
+    /** The collections step is fetching the catalog again (it opened with no collections). */
+    val catalogLoading: Boolean = false,
+    /** That fetch failed (e.g. offline); the parent can try again. */
+    val catalogFailed: Boolean = false,
 ) {
     val canContinueChild: Boolean get() = isValidNickname(nickname) && ageBand != null
     val canFinish: Boolean
@@ -99,6 +105,9 @@ sealed interface OnboardingEvent {
     data object ChildNext : OnboardingEvent
     data class CollectionToggled(val collectionId: String, val on: Boolean) : OnboardingEvent
     data class LimitChanged(val limit: DailyLimit) : OnboardingEvent
+
+    /** Collections step with no collections: "جرّب تاني" fetches the catalog again. */
+    data object RetryCatalog : OnboardingEvent
     data object FinishClicked : OnboardingEvent
     data object BackClicked : OnboardingEvent
 }
@@ -126,6 +135,7 @@ class OnboardingViewModel(
     private val getCollectionsForAge: GetCollectionsForAgeUseCase,
     private val completeOnboarding: CompleteOnboardingUseCase,
     private val addChild: AddChildUseCase,
+    private val syncCatalog: SyncCatalogUseCase,
     private val links: LegalLinks = LegalLinks.Default,
 ) : ViewModel() {
 
@@ -170,10 +180,15 @@ class OnboardingViewModel(
                 if (form.value.ageBand != event.band) selection.value = null
                 form.update { it.copy(ageBand = event.band) }
             }
-            OnboardingEvent.ChildNext ->
-                if (state.value.canContinueChild) effectChannel.trySend(OnboardingEffect.OpenCollections)
+            OnboardingEvent.ChildNext -> if (state.value.canContinueChild) {
+                // The launch sync failed or is still running (first launch, offline): fetch again,
+                // otherwise the step has nothing to select and Finish stays disabled.
+                if (state.value.collections.isEmpty()) refreshCatalog()
+                effectChannel.trySend(OnboardingEffect.OpenCollections)
+            }
             is OnboardingEvent.CollectionToggled -> toggle(event.collectionId, event.on)
             is OnboardingEvent.LimitChanged -> form.update { it.copy(limit = event.limit) }
+            OnboardingEvent.RetryCatalog -> refreshCatalog()
             OnboardingEvent.FinishClicked -> finish()
             OnboardingEvent.BackClicked -> effectChannel.trySend(OnboardingEffect.Back)
         }
@@ -188,6 +203,16 @@ class OnboardingViewModel(
             // The PIN step only exists on first run; the consent step comes right after it.
             first == pin.entered -> effectChannel.trySend(OnboardingEffect.OpenConsent)
             else -> form.update { it.copy(pin = PinStep(mismatch = true)) }
+        }
+    }
+
+    /** New collections reach the step through the catalog flow; this only tracks loading and failure. */
+    private fun refreshCatalog() {
+        if (form.value.catalogLoading) return
+        form.update { it.copy(catalogLoading = true, catalogFailed = false) }
+        viewModelScope.launch {
+            val result = syncCatalog()
+            form.update { it.copy(catalogLoading = false, catalogFailed = result is CatalogSync.Failed) }
         }
     }
 

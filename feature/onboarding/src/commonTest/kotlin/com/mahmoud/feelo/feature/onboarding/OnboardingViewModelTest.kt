@@ -5,16 +5,19 @@ import com.mahmoud.feelo.core.domain.testing.FakeBillingRepository
 import com.mahmoud.feelo.core.domain.testing.FakeCatalogRepository
 import com.mahmoud.feelo.core.domain.testing.FakeProfileRepository
 import com.mahmoud.feelo.core.domain.testing.FakeSettingsRepository
+import com.mahmoud.feelo.core.domain.testing.FixedClock
 import com.mahmoud.feelo.core.domain.testing.SequentialIdGenerator
 import com.mahmoud.feelo.core.domain.testing.collection
 import com.mahmoud.feelo.core.domain.testing.runViewModelTest
 import com.mahmoud.feelo.core.domain.usecase.AddChildUseCase
 import com.mahmoud.feelo.core.domain.usecase.CompleteOnboardingUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
+import com.mahmoud.feelo.core.domain.usecase.SyncCatalogUseCase
 import com.mahmoud.feelo.core.model.AgeBand
 import com.mahmoud.feelo.core.model.DailyLimit
 import com.mahmoud.feelo.core.model.LegalLinks
 import kotlin.test.Test
+import kotlin.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -47,6 +50,7 @@ class OnboardingViewModelTest {
         GetCollectionsForAgeUseCase(catalog),
         CompleteOnboardingUseCase(settings, addChild),
         addChild,
+        SyncCatalogUseCase(catalog, FixedClock(Instant.parse("2026-12-11T10:00:00Z"))),
         links,
     ).also { runCurrent() }
 
@@ -177,6 +181,50 @@ class OnboardingViewModelTest {
         vm.onEvent(OnboardingEvent.AgePicked(AgeBand.A9_12))
         runCurrent()
         assertEquals(listOf("letters", "stories", "science"), vm.state.value.collections.filter { it.selected }.map { it.collection.id })
+    }
+
+    @Test
+    fun emptyCatalogIsFetchedAgainWhenTheCollectionsStepOpens_andRetryIsOffered() = runViewModelTest {
+        val all = catalog.collections.value
+        catalog.collections.value = emptyList()
+        catalog.refreshError = IllegalStateException("offline")
+        val vm = viewModel()
+        vm.onEvent(OnboardingEvent.NicknameChanged("Logy"))
+        vm.onEvent(OnboardingEvent.AgePicked(AgeBand.A6_8))
+        runCurrent()
+
+        vm.effects.test {
+            vm.onEvent(OnboardingEvent.ChildNext)
+            assertEquals(OnboardingEffect.OpenCollections, awaitItem())
+        }
+        runCurrent()
+        assertEquals(1, catalog.refreshCalls)
+        assertTrue(vm.state.value.catalogFailed)
+        assertFalse(vm.state.value.catalogLoading)
+        assertFalse(vm.state.value.canFinish)
+
+        // Back online: "جرّب تاني" syncs, the collections arrive and are all pre-selected.
+        catalog.refreshError = null
+        vm.onEvent(OnboardingEvent.RetryCatalog)
+        catalog.collections.value = all
+        runCurrent()
+        assertEquals(2, catalog.refreshCalls)
+        assertFalse(vm.state.value.catalogFailed)
+        assertEquals(listOf("letters", "numbers", "stories"), vm.state.value.collections.filter { it.selected }.map { it.collection.id })
+    }
+
+    @Test
+    fun collectionsStepDoesNotFetchAgainWhenCollectionsAreCached() = runViewModelTest {
+        val vm = viewModel()
+        vm.onEvent(OnboardingEvent.NicknameChanged("عُمر"))
+        vm.onEvent(OnboardingEvent.AgePicked(AgeBand.A6_8))
+        runCurrent()
+        vm.effects.test {
+            vm.onEvent(OnboardingEvent.ChildNext)
+            assertEquals(OnboardingEffect.OpenCollections, awaitItem())
+        }
+        runCurrent()
+        assertEquals(0, catalog.refreshCalls)
     }
 
     @Test

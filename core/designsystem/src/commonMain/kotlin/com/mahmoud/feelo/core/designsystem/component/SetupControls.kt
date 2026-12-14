@@ -98,8 +98,15 @@ fun ageBandRange(band: AgeBand, isolated: Boolean = false): String {
 /** Wraps [text] (numbers like "6–8" or "+3") in a left-to-right isolate for RTL sentences. */
 fun ltrIsolate(text: String): String = "$LTR_ISOLATE$text$POP_ISOLATE"
 
-/** Unicode LEFT-TO-RIGHT ISOLATE and POP DIRECTIONAL ISOLATE. */
+/**
+ * Wraps user text (a child's nickname) in a first-strong isolate: it takes the direction of its own
+ * first letter, so a Latin name in an Arabic sentence ("لـ%1$s") never reorders the words around it.
+ */
+fun nameIsolate(text: String): String = "$FIRST_STRONG_ISOLATE$text$POP_ISOLATE"
+
+/** Unicode LEFT-TO-RIGHT ISOLATE, FIRST STRONG ISOLATE and POP DIRECTIONAL ISOLATE. */
 private const val LTR_ISOLATE = "\u2066"
+private const val FIRST_STRONG_ISOLATE = "\u2068"
 private const val POP_ISOLATE = "\u2069"
 
 /**
