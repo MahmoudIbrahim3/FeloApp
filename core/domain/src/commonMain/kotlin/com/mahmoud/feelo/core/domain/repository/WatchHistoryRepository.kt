@@ -17,11 +17,11 @@ interface WatchHistoryRepository {
     /** [watchedSec] = seconds actually played, [positionSec] = last playback position. */
     suspend fun updateProgress(eventId: String, watchedSec: Int, positionSec: Int, completed: Boolean)
 
-    /** Sum of extra videos granted to [childId] for [date]; 0 when none. */
+    /** Net videos a parent added (or removed: negative) for [childId] on [date]; 0 when none. */
     fun observeExtraVideos(childId: String, date: LocalDate): Flow<Int>
 
     suspend fun getExtraVideos(childId: String, date: LocalDate): Int
 
-    /** Adds [videos] to the extras already granted for [date]. */
+    /** Adds [videos] (negative to remove, never 0) to the extras already saved for [date]. */
     suspend fun addExtraVideos(childId: String, date: LocalDate, videos: Int)
 }

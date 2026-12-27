@@ -18,6 +18,7 @@ import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetHomeFeedUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
+import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
 import com.mahmoud.feelo.core.domain.usecase.UpdateChildSettingsUseCase
 import com.mahmoud.feelo.core.model.DailyLimit
@@ -51,6 +52,7 @@ class DashboardToChildHomeTest {
             GetCollectionsForAgeUseCase(catalog),
             UpdateChildSettingsUseCase(profiles, catalog),
             GrantExtraVideosUseCase(history, clock, KUWAIT),
+            RemoveVideoTodayUseCase(quota, history, clock, KUWAIT),
             ObserveAccessUseCase(billing, profiles),
             ConnectBillingUseCase(billing, settings, clock),
             CountCollectionVideosUseCase(catalog),

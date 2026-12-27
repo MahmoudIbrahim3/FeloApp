@@ -82,12 +82,12 @@
         <item quantity="many">%1$s فيديو</item>
         <item quantity="other">%1$s فيديو</item>
     </plurals>
-    <string name="dash_grant_title">زوّد النهارده بس</string>
+    <string name="dash_grant_title">زوّد أو قلّل النهارده بس</string>
     <!-- The Grant screen's buttons (the dashboard uses the plurals below). -->
     <string name="dash_grant_one_video">+1 فيديو</string>
     <string name="dash_grant_three_videos">+3 فيديوهات</string>
     <string name="dash_grant_minutes">+%1$s دقيقة</string>
-    <!-- Dashboard grant buttons. %1$s = "+1" / "+3" (the app wraps it so the plus stays before the number). -->
+    <!-- Dashboard grant buttons. %1$s = "-1" / "+1" / "+3" (the app wraps it so the sign stays before the number). -->
     <plurals name="dash_grant_videos_plus">
         <item quantity="zero">%1$s فيديو</item>
         <item quantity="one">%1$s فيديو</item>
@@ -96,7 +96,7 @@
         <item quantity="many">%1$s فيديو</item>
         <item quantity="other">%1$s فيديو</item>
     </plurals>
-    <!-- Dashboard minutes-mode grant buttons: "+10 دقايق" / "+30 دقيقة". -->
+    <!-- Dashboard minutes-mode grant buttons: "-10 دقايق" / "+10 دقايق" / "+30 دقيقة". -->
     <plurals name="dash_grant_minutes_plus">
         <item quantity="zero">%1$s دقيقة</item>
         <item quantity="one">%1$s دقيقة</item>
@@ -106,6 +106,7 @@
         <item quantity="other">%1$s دقيقة</item>
     </plurals>
     <string name="dash_granted">زودت %1$s النهارده</string>
+    <string name="dash_removed">قللت %1$s النهارده</string>
     <string name="dash_limit_title">الحد اليومي</string>
     <string name="dash_limit_videos_caption">عدد الفيديوهات في اليوم</string>
     <string name="dash_limit_minutes_caption">عدد الدقايق في اليوم</string>

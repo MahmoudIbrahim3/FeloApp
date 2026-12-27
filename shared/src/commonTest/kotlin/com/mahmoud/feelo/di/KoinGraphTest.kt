@@ -33,6 +33,7 @@ import com.mahmoud.feelo.core.domain.usecase.GetResumePositionUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetUpNextUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetWeeklyActivityUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
+import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.HideVideoUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
 import com.mahmoud.feelo.core.domain.usecase.ReportVideoUseCase
@@ -97,6 +98,7 @@ class KoinGraphTest {
             koin.get<GetUpNextUseCase>(),
             koin.get<UpdateWatchProgressUseCase>(),
             koin.get<GrantExtraVideosUseCase>(),
+            koin.get<RemoveVideoTodayUseCase>(),
             koin.get<HideVideoUseCase>(),
             koin.get<ToggleFavoriteUseCase>(),
             koin.get<SyncCatalogUseCase>(),

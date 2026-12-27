@@ -10,6 +10,7 @@ import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
+import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.UpdateChildSettingsUseCase
 import com.mahmoud.feelo.core.model.ChildProfile
 import com.mahmoud.feelo.core.model.Collection
@@ -70,6 +71,9 @@ sealed interface DashboardEvent {
 
     /** +1 / +3 for today only. */
     data class GrantExtra(val videos: Int) : DashboardEvent
+
+    /** -1 for today only. */
+    data object RemoveVideo : DashboardEvent
     data object ActivityClicked : DashboardEvent
     data object SubscriptionClicked : DashboardEvent
 
@@ -101,6 +105,7 @@ class DashboardViewModel(
     private val getCollectionsForAge: GetCollectionsForAgeUseCase,
     private val updateChild: UpdateChildSettingsUseCase,
     private val grantExtras: GrantExtraVideosUseCase,
+    private val removeVideo: RemoveVideoTodayUseCase,
     private val observeAccess: ObserveAccessUseCase,
     connectBilling: ConnectBillingUseCase,
     private val countVideos: CountCollectionVideosUseCase,
@@ -169,13 +174,19 @@ class DashboardViewModel(
                 AddChildAction.Hidden -> Unit
             }
             is DashboardEvent.LimitChanged -> content?.let { c ->
-                viewModelScope.launch { updateChild.setDailyLimit(c.selected.id, event.limit) }
+                viewModelScope.launch {
+                    updateChild.setDailyLimit(c.selected.id, event.limit)
+                    if (event.limit != c.selected.dailyLimit) removeVideo.reset(c.selected.id)
+                }
             }
             is DashboardEvent.CollectionToggled -> content?.let { c ->
                 viewModelScope.launch { updateChild.setCollectionAllowed(c.selected.id, event.collectionId, event.allowed) }
             }
             is DashboardEvent.GrantExtra -> content?.let { c ->
                 viewModelScope.launch { grantExtras(c.selected.id, event.videos) }
+            }
+            DashboardEvent.RemoveVideo -> content?.let { c ->
+                viewModelScope.launch { removeVideo(c.selected.id) }
             }
             DashboardEvent.ActivityClicked -> content?.let { effectChannel.trySend(DashboardEffect.OpenActivity(it.selected.id)) }
             DashboardEvent.SubscriptionClicked -> effectChannel.trySend(DashboardEffect.OpenSubscription)

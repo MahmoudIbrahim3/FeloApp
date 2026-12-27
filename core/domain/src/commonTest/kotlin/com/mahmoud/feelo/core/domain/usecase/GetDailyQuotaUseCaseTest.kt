@@ -106,6 +106,38 @@ class GetDailyQuotaUseCaseTest {
     }
 
     @Test
+    fun removingAVideoStopsAtWhatWasWatchedAndNeverReachesZero() = runTest {
+        val clock = FixedClock(now)
+        val profiles = FakeProfileRepository(child(DailyLimit.Videos(3)))
+
+        val unwatched = FakeWatchHistoryRepository()
+        var quota = GetDailyQuotaUseCase(profiles, unwatched, clock, KUWAIT)
+        var remove = RemoveVideoTodayUseCase(quota, unwatched, clock, KUWAIT)
+        repeat(5) { remove(CHILD) }
+        assertEquals(1, quota.current(CHILD)!!.total)
+
+        val watchedTwo = FakeWatchHistoryRepository(listOf(event("L1", now), event("L2", now)))
+        quota = GetDailyQuotaUseCase(profiles, watchedTwo, clock, KUWAIT)
+        remove = RemoveVideoTodayUseCase(quota, watchedTwo, clock, KUWAIT)
+        repeat(5) { remove(CHILD) }
+        assertEquals(2, quota.current(CHILD)!!.total)
+        assertTrue(quota.current(CHILD)!!.isReached)
+
+        // Today only.
+        clock.instant = kuwait(2026, 11, 5, 0, 1)
+        assertEquals(3, quota.current(CHILD)!!.total)
+    }
+
+    @Test
+    fun removingInMinutesModeNeedsAFullStepLeft() {
+        val tenLeft = listOf(event("L1", now, watchedSec = 20 * 60))
+        val nineLeft = listOf(event("L1", now, watchedSec = 21 * 60))
+        assertTrue(GetDailyQuotaUseCase.computeQuota(DailyLimit.Minutes(30), 0, tenLeft).canRemoveVideo)
+        assertFalse(GetDailyQuotaUseCase.computeQuota(DailyLimit.Minutes(30), 0, nineLeft).canRemoveVideo)
+        assertEquals(20 * 60, GetDailyQuotaUseCase.computeQuota(DailyLimit.Minutes(30), -1, tenLeft).total)
+    }
+
+    @Test
     fun reachedWhenUsedEqualsTotal() {
         val quota = GetDailyQuotaUseCase.computeQuota(
             DailyLimit.Videos(2),

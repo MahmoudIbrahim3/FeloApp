@@ -16,7 +16,7 @@ data class HiddenVideo(
     val hiddenAt: Instant,
 )
 
-/** Extra videos a parent granted to one child for one local day (summed across grants). */
+/** Net videos a parent added to (or, when negative, took off) one child's total for one local day. */
 data class ExtraGrant(
     val childId: String,
     val date: LocalDate,

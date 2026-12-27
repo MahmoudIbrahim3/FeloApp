@@ -23,6 +23,7 @@ import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.HideVideoUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
 import com.mahmoud.feelo.core.domain.usecase.SyncCatalogUseCase
+import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.UpdateChildSettingsUseCase
 import com.mahmoud.feelo.feature.onboarding.OnboardingMode
 import com.mahmoud.feelo.feature.onboarding.OnboardingViewModel
@@ -91,6 +92,7 @@ fun rememberDashboardViewModel(): DashboardViewModel {
                     getCollectionsForAge = koin.get<GetCollectionsForAgeUseCase>(),
                     updateChild = koin.get<UpdateChildSettingsUseCase>(),
                     grantExtras = koin.get<GrantExtraVideosUseCase>(),
+                    removeVideo = koin.get<RemoveVideoTodayUseCase>(),
                     observeAccess = koin.get<ObserveAccessUseCase>(),
                     connectBilling = koin.get<ConnectBillingUseCase>(),
                     countVideos = koin.get<CountCollectionVideosUseCase>(),

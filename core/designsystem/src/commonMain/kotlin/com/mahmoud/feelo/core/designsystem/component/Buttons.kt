@@ -59,7 +59,7 @@ import org.jetbrains.compose.resources.stringResource
  * - [Primary]: yellow `accent` (every main call to action).
  * - [Soft]: light yellow `accentSoft` (the +1 / +3 grants).
  * - [Ink]: navy with white text (DoneToday's "ارجع للرئيسية", on the yellow celebration).
- * - [Cream]: pale yellow `celebrate` with a thin `accentBorder` (the dashboard +1 / +3 grants).
+ * - [Cream]: pale yellow `celebrate` with a thin `accentBorder` (the dashboard -1 / +1 / +3 buttons).
  */
 enum class PrimaryButtonTone { Primary, Soft, Ink, Cream }
 
@@ -77,6 +77,8 @@ fun PrimaryButton(
     enabled: Boolean = true,
     /** The 18dp button shape by default; the onboarding intro uses `FeeloTheme.shapes.pill`. */
     shape: Shape = FeeloTheme.shapes.button,
+    /** Space on each side of the label; smaller when several buttons share a row. */
+    horizontalPadding: Dp = FeeloTheme.spacing.md,
 ) {
     val colors = FeeloTheme.colors
     val (background, content) = when (tone) {
@@ -94,6 +96,7 @@ fun PrimaryButton(
         border = if (tone == PrimaryButtonTone.Cream) BorderStroke(1.dp, colors.accentBorder) else null,
         elevation = 0.dp,
         shape = shape,
+        horizontalPadding = horizontalPadding,
     ) {
         ButtonLabel(text = text, icon = icon)
     }
@@ -235,6 +238,7 @@ private fun ButtonFrame(
     border: BorderStroke?,
     elevation: Dp,
     shape: Shape = FeeloTheme.shapes.button,
+    horizontalPadding: Dp = FeeloTheme.spacing.md,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -254,7 +258,7 @@ private fun ButtonFrame(
                 onClick = onClick,
             )
             .disabledFade(enabled)
-            .padding(horizontal = FeeloTheme.spacing.md, vertical = FeeloTheme.spacing.sm),
+            .padding(horizontal = horizontalPadding, vertical = FeeloTheme.spacing.sm),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {

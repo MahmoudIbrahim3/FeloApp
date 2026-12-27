@@ -53,7 +53,7 @@ internal class RoomWatchHistoryRepository(private val dao: WatchHistoryDao) : Wa
     override suspend fun getExtraVideos(childId: String, date: LocalDate): Int = dao.getExtra(childId, date.toString()) ?: 0
 
     override suspend fun addExtraVideos(childId: String, date: LocalDate, videos: Int) {
-        require(videos > 0) { "videos must be > 0" }
+        require(videos != 0) { "videos must not be 0" }
         dao.addExtra(childId, date.toString(), videos)
     }
 }

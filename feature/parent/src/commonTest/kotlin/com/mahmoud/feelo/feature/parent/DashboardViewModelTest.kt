@@ -19,6 +19,7 @@ import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
+import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
 import com.mahmoud.feelo.core.domain.usecase.UpdateChildSettingsUseCase
 import com.mahmoud.feelo.core.model.AgeBand
@@ -61,6 +62,7 @@ class DashboardViewModelTest {
             GetCollectionsForAgeUseCase(catalog),
             UpdateChildSettingsUseCase(profiles, catalog),
             GrantExtraVideosUseCase(history, clock, KUWAIT),
+            RemoveVideoTodayUseCase(quota, history, clock, KUWAIT),
             ObserveAccessUseCase(billing, profiles),
             ConnectBillingUseCase(billing, settings, clock),
             CountCollectionVideosUseCase(catalog),
@@ -109,6 +111,39 @@ class DashboardViewModelTest {
         runCurrent()
         assertEquals(6, vm.content.quota.total)
         assertEquals(3, vm.content.quota.extraVideosGranted)
+    }
+
+    @Test
+    fun removeTakesOneVideoOffToday_andUndoesAGrant() = runViewModelTest {
+        val (vm, _) = dashboard()
+        vm.onEvent(DashboardEvent.GrantExtra(1))
+        runCurrent()
+        vm.onEvent(DashboardEvent.RemoveVideo)
+        runCurrent()
+        assertEquals(3, vm.content.quota.total)
+
+        vm.onEvent(DashboardEvent.RemoveVideo)
+        runCurrent()
+        assertEquals(2, vm.content.quota.total)
+        assertEquals(-1, vm.content.quota.extraVideosGranted)
+        // Today only: the daily limit itself does not change.
+        assertEquals(DailyLimit.Videos(3), vm.content.selected.dailyLimit)
+    }
+
+    @Test
+    fun aNewLimitDropsTodaysReductionButKeepsExtras() = runViewModelTest {
+        val (vm, _) = dashboard()
+        vm.onEvent(DashboardEvent.RemoveVideo)
+        runCurrent()
+        vm.onEvent(DashboardEvent.LimitChanged(DailyLimit.Videos(5)))
+        runCurrent()
+        assertEquals(5, vm.content.quota.total)
+
+        vm.onEvent(DashboardEvent.GrantExtra(3))
+        runCurrent()
+        vm.onEvent(DashboardEvent.LimitChanged(DailyLimit.Videos(10)))
+        runCurrent()
+        assertEquals(13, vm.content.quota.total)
     }
 
     @Test

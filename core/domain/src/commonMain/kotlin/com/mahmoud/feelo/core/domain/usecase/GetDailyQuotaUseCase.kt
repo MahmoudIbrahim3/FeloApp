@@ -17,8 +17,21 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 
-/** In minutes mode, each extra video a parent grants adds this many minutes to today's limit. */
+/** In minutes mode, each video a parent adds or removes changes today's limit by this many minutes. */
 const val MINUTES_PER_EXTRA_VIDEO: Int = 10
+
+/**
+ * Whether a parent can take one video (or [MINUTES_PER_EXTRA_VIDEO] minutes) off today: the total
+ * never goes below what the child already used, and never to zero.
+ */
+val DailyQuota.canRemoveVideo: Boolean
+    get() {
+        val step = when (unit) {
+            QuotaUnit.Videos -> 1
+            QuotaUnit.Seconds -> MINUTES_PER_EXTRA_VIDEO * 60
+        }
+        return total - step >= used.coerceAtLeast(1)
+    }
 
 /**
  * Today's used / total / remaining for one child. The day is the local calendar day,
@@ -28,6 +41,8 @@ const val MINUTES_PER_EXTRA_VIDEO: Int = 10
  *   total = n + extras.
  * - Minutes(m): sums `watchedSec` of every event today, replays included;
  *   total = (m + extras × [MINUTES_PER_EXTRA_VIDEO]) minutes, in seconds.
+ *
+ * Extras are negative when the parent took videos off today.
  */
 class GetDailyQuotaUseCase(
     private val profiles: ProfileRepository,
@@ -60,23 +75,22 @@ class GetDailyQuotaUseCase(
         fun computeQuota(limit: DailyLimit, extraVideos: Int, todayEvents: List<WatchEvent>): DailyQuota {
             val videosWatched = todayEvents.count { it.countsTowardLimit }
             val secondsWatched = todayEvents.sumOf { it.watchedSec.coerceAtLeast(0) }
-            val extras = extraVideos.coerceAtLeast(0)
             return when (limit) {
                 is DailyLimit.Videos -> DailyQuota(
                     limit = limit,
-                    extraVideosGranted = extras,
+                    extraVideosGranted = extraVideos,
                     unit = QuotaUnit.Videos,
                     used = videosWatched,
-                    total = limit.count + extras,
+                    total = (limit.count + extraVideos).coerceAtLeast(0),
                     videosWatched = videosWatched,
                     secondsWatched = secondsWatched,
                 )
                 is DailyLimit.Minutes -> DailyQuota(
                     limit = limit,
-                    extraVideosGranted = extras,
+                    extraVideosGranted = extraVideos,
                     unit = QuotaUnit.Seconds,
                     used = secondsWatched,
-                    total = (limit.minutes + extras * MINUTES_PER_EXTRA_VIDEO) * 60,
+                    total = (limit.minutes + extraVideos * MINUTES_PER_EXTRA_VIDEO).coerceAtLeast(0) * 60,
                     videosWatched = videosWatched,
                     secondsWatched = secondsWatched,
                 )

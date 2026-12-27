@@ -19,6 +19,7 @@ import com.mahmoud.feelo.core.domain.usecase.GetWeeklyActivityUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.HideVideoUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
+import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.ReportVideoUseCase
 import com.mahmoud.feelo.core.domain.usecase.StartWatchUseCase
 import com.mahmoud.feelo.core.domain.usecase.PruneImageCacheUseCase
@@ -49,6 +50,7 @@ val domainModule: Module = module {
     factoryOf(::StartWatchUseCase)
     factoryOf(::UpdateWatchProgressUseCase)
     factoryOf(::GrantExtraVideosUseCase)
+    factoryOf(::RemoveVideoTodayUseCase)
     factoryOf(::HideVideoUseCase)
     factoryOf(::ToggleFavoriteUseCase)
     factoryOf(::GetCollectionUseCase)

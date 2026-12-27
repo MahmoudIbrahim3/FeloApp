@@ -64,6 +64,7 @@ import com.mahmoud.feelo.core.designsystem.theme.FeeloTheme
 import com.mahmoud.feelo.core.domain.usecase.DailyLimitOptions
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.MINUTES_PER_EXTRA_VIDEO
+import com.mahmoud.feelo.core.domain.usecase.canRemoveVideo
 import com.mahmoud.feelo.core.model.AgeBand
 import com.mahmoud.feelo.core.model.ChildProfile
 import com.mahmoud.feelo.core.model.Collection
@@ -86,6 +87,7 @@ import com.mahmoud.feelo.feature.parent.resources.dash_grant_minutes_plus
 import com.mahmoud.feelo.feature.parent.resources.dash_grant_title
 import com.mahmoud.feelo.feature.parent.resources.dash_grant_videos_plus
 import com.mahmoud.feelo.feature.parent.resources.dash_granted
+import com.mahmoud.feelo.feature.parent.resources.dash_removed
 import com.mahmoud.feelo.feature.parent.resources.dash_limit_minutes_caption
 import com.mahmoud.feelo.feature.parent.resources.dash_limit_title
 import com.mahmoud.feelo.feature.parent.resources.dash_limit_videos_caption
@@ -101,6 +103,7 @@ import com.mahmoud.feelo.feature.parent.resources.dash_title
 import com.mahmoud.feelo.feature.parent.resources.dash_today
 import com.mahmoud.feelo.feature.parent.resources.dash_videos_of
 import com.mahmoud.feelo.feature.parent.resources.dash_videos_watched
+import kotlin.math.abs
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -168,7 +171,11 @@ private fun Content(state: DashboardUiState.Content, onEvent: (DashboardEvent) -
     val spacing = FeeloTheme.spacing
     // 20dp under the header (the column adds 16).
     ChildSwitcher(state, onEvent, Modifier.padding(top = spacing.xxs))
-    TodayCard(state.quota, onGrant = { onEvent(DashboardEvent.GrantExtra(it)) })
+    TodayCard(
+        quota = state.quota,
+        onGrant = { onEvent(DashboardEvent.GrantExtra(it)) },
+        onRemove = { onEvent(DashboardEvent.RemoveVideo) },
+    )
     Card {
         CardHeader(
             title = stringResource(Res.string.dash_limit_title),
@@ -308,9 +315,9 @@ private fun AddChildButton(onClick: () -> Unit) {
     }
 }
 
-/** "النهارده": usage against the limit, and +1 / +3 for today. */
+/** "النهارده": usage against the limit, and -1 / +1 / +3 for today. */
 @Composable
-private fun TodayCard(quota: DailyQuota, onGrant: (Int) -> Unit) {
+private fun TodayCard(quota: DailyQuota, onGrant: (Int) -> Unit, onRemove: () -> Unit) {
     val colors = FeeloTheme.colors
     val spacing = FeeloTheme.spacing
     val minutesMode = quota.limit is DailyLimit.Minutes
@@ -355,23 +362,28 @@ private fun TodayCard(quota: DailyQuota, onGrant: (Int) -> Unit) {
         ProgressTrack(fraction = if (quota.total <= 0) 1f else quota.used.toFloat() / quota.total)
         Spacer(Modifier.height(spacing.xl))
         Text(
-            text = if (quota.extraVideosGranted > 0) {
-                stringResource(Res.string.dash_granted, grantedAmount(quota.extraVideosGranted, minutesMode))
-            } else {
-                stringResource(Res.string.dash_grant_title)
+            text = when {
+                quota.extraVideosGranted > 0 ->
+                    stringResource(Res.string.dash_granted, grantedAmount(quota.extraVideosGranted, minutesMode))
+                quota.extraVideosGranted < 0 ->
+                    stringResource(Res.string.dash_removed, grantedAmount(-quota.extraVideosGranted, minutesMode))
+                else -> stringResource(Res.string.dash_grant_title)
             },
             style = FeeloTheme.typography.labelMedium,
             color = colors.muted,
         )
         Spacer(Modifier.height(spacing.sm))
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            listOf(1, 3).forEach { videos ->
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            listOf(-1, 1, 3).forEach { videos ->
                 PrimaryButton(
                     text = grantLabel(videos, minutesMode),
-                    onClick = { onGrant(videos) },
+                    onClick = { if (videos < 0) onRemove() else onGrant(videos) },
+                    enabled = videos > 0 || quota.canRemoveVideo,
                     tone = PrimaryButtonTone.Cream,
                     shape = FeeloTheme.shapes.cardSmall,
-                    modifier = Modifier.weight(1f),
+                    // Three in a row: less side padding, and more room for the longer "+3 فيديوهات".
+                    horizontalPadding = spacing.xs,
+                    modifier = Modifier.weight(if (videos == 3 && !minutesMode) 1.3f else 1f),
                 )
             }
         }
@@ -379,19 +391,22 @@ private fun TodayCard(quota: DailyQuota, onGrant: (Int) -> Unit) {
 }
 
 /**
- * "+1 فيديو" / "+3 فيديوهات" (the only two grants), or in minutes mode "+10 دقايق" / "+30 دقيقة".
- * "+N" is LTR-isolated so the plus stays before the number in the RTL sentence.
+ * "-1 فيديو" / "+1 فيديو" / "+3 فيديوهات", or in minutes mode "-10 دقايق" / "+10 دقايق" / "+30 دقيقة".
+ * The signed number is LTR-isolated so the sign stays before the number in the RTL sentence.
  */
 @Composable
-private fun grantLabel(videos: Int, minutesMode: Boolean): String =
-    if (minutesMode) {
-        val minutes = videos * MINUTES_PER_EXTRA_VIDEO
-        pluralStringResource(Res.plurals.dash_grant_minutes_plus, minutes, ltrIsolate("+$minutes"))
+private fun grantLabel(videos: Int, minutesMode: Boolean): String {
+    val sign = if (videos < 0) "-" else "+"
+    val count = abs(videos)
+    return if (minutesMode) {
+        val minutes = count * MINUTES_PER_EXTRA_VIDEO
+        pluralStringResource(Res.plurals.dash_grant_minutes_plus, minutes, ltrIsolate("$sign$minutes"))
     } else {
-        pluralStringResource(Res.plurals.dash_grant_videos_plus, videos, ltrIsolate("+$videos"))
+        pluralStringResource(Res.plurals.dash_grant_videos_plus, count, ltrIsolate("$sign$count"))
     }
+}
 
-/** Extras already granted today: "3 فيديوهات" or "30 دقيقة". */
+/** Videos already added or removed today: "3 فيديوهات" or "30 دقيقة". */
 @Composable
 private fun grantedAmount(videos: Int, minutesMode: Boolean): String =
     if (minutesMode) {
