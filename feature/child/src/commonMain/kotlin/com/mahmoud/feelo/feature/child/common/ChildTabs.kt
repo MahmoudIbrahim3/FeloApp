@@ -35,6 +35,7 @@ import com.mahmoud.feelo.core.designsystem.theme.LocalWindowSize
 import com.mahmoud.feelo.core.designsystem.theme.WindowSize
 import com.mahmoud.feelo.feature.child.resources.Res
 import com.mahmoud.feelo.feature.child.resources.child_home_lock_description
+import com.mahmoud.feelo.feature.child.resources.child_home_lock_description_news
 import com.mahmoud.feelo.feature.child.resources.child_nav_favorites
 import com.mahmoud.feelo.feature.child.resources.child_nav_home
 import org.jetbrains.compose.resources.stringResource
@@ -52,12 +53,14 @@ fun ChildTabsScaffold(
     onSelectTab: (ChildTab) -> Unit,
     onLock: () -> Unit,
     modifier: Modifier = Modifier,
+    /** New collections wait for the parent: a dot on the rail's lock. */
+    parentHasNews: Boolean = false,
     railHeader: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     if (LocalWindowSize.current == WindowSize.Expanded) {
         Row(modifier.fillMaxSize()) {
-            ChildRail(selected, onSelectTab, onLock, railHeader)
+            ChildRail(selected, onSelectTab, onLock, parentHasNews, railHeader)
             Box(Modifier.weight(1f).fillMaxHeight()) { content() }
         }
     } else {
@@ -67,6 +70,11 @@ fun ChildTabsScaffold(
         }
     }
 }
+
+/** The parents button for screen readers; it says when new collections wait behind it. */
+@Composable
+internal fun lockDescription(parentHasNews: Boolean): String =
+    stringResource(if (parentHasNews) Res.string.child_home_lock_description_news else Res.string.child_home_lock_description)
 
 @Composable
 private fun ChildBottomBar(selected: ChildTab, onSelectTab: (ChildTab) -> Unit) {
@@ -94,6 +102,7 @@ private fun ChildRail(
     selected: ChildTab,
     onSelectTab: (ChildTab) -> Unit,
     onLock: () -> Unit,
+    parentHasNews: Boolean,
     header: @Composable () -> Unit,
 ) {
     val colors = FeeloTheme.colors
@@ -120,7 +129,8 @@ private fun ChildRail(
         Spacer(Modifier.weight(1f))
         IconButtonLarge(
             icon = FeeloIcons.Lock,
-            contentDescription = stringResource(Res.string.child_home_lock_description),
+            contentDescription = lockDescription(parentHasNews),
+            showDot = parentHasNews,
             onClick = onLock,
             tone = IconButtonTone.Surface,
             compact = true,

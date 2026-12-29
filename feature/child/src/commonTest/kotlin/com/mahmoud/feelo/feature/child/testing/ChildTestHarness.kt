@@ -13,10 +13,13 @@ import com.mahmoud.feelo.core.domain.testing.SequentialIdGenerator
 import com.mahmoud.feelo.core.domain.testing.TestClock
 import com.mahmoud.feelo.core.domain.testing.child
 import com.mahmoud.feelo.core.domain.testing.kuwait
+import com.mahmoud.feelo.core.domain.usecase.GetCollectionUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetHomeFeedUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetResumePositionUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetUpNextUseCase
+import com.mahmoud.feelo.core.domain.usecase.MarkCollectionOpenedUseCase
+import com.mahmoud.feelo.core.domain.usecase.ObserveNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.ReportVideoUseCase
 import com.mahmoud.feelo.core.domain.usecase.StartWatchUseCase
 import com.mahmoud.feelo.core.domain.usecase.ToggleFavoriteUseCase
@@ -60,6 +63,9 @@ class ChildFixture(scope: TestScope, profile: ChildProfile = child(DailyLimit.Vi
 
     val quota = GetDailyQuotaUseCase(profiles, history, clock, KUWAIT)
     val homeFeed = GetHomeFeedUseCase(catalog, profiles, history, hidden, clock, KUWAIT)
+    val observeNew = ObserveNewCollectionsUseCase(catalog, profiles, hidden, clock)
+    val getCollection = GetCollectionUseCase(catalog, profiles, history, hidden, clock)
+    val markOpened = MarkCollectionOpenedUseCase(profiles)
     val startWatch = StartWatchUseCase(profiles, history, ids, clock, KUWAIT)
     val updateProgress = UpdateWatchProgressUseCase(history)
     val toggleFavorite = ToggleFavoriteUseCase(favorites, clock)

@@ -13,6 +13,7 @@ import kotlinx.coroutines.IO
 @Database(
     entities = [
         ChildProfileEntity::class,
+        ChildCollectionEntity::class,
         WatchEventEntity::class,
         FavoriteEntity::class,
         HiddenVideoEntity::class,
@@ -24,9 +25,10 @@ import kotlinx.coroutines.IO
     // v3 (Phase 5): cached_videos.server_updated_at for the incremental Supabase sync.
     // v4 (Phase 8): cached_collections.is_premium dropped (every video is free).
     // v5 (Phase 8): three age bands (3-5, 6-8, 9-12); dev data wiped, same tables.
-    // Migrations are hand-written (MIGRATION_1_2 … MIGRATION_4_5) so they don't depend on a 2.json
+    // v6: child_collections (what each parent already knows about) and the auto-add setting.
+    // Migrations are hand-written (MIGRATION_1_2 … MIGRATION_5_6) so they don't depend on a 2.json
     // schema file being exported first.
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @ConstructedBy(FeeloDatabaseConstructor::class)
@@ -84,11 +86,33 @@ internal val MIGRATION_4_5 = Migration(4, 5) { connection ->
     ).forEach { table -> connection.execSQL("DELETE FROM $table") }
 }
 
+/**
+ * v5 → v6: new collections reach existing children. Everything saved stays as it is. For each
+ * child auto-add is off, the collections switched on now are known, and the first card uses
+ * neutral wording. SQL only: json_each reads the ids (the bundled SQLite has JSON built in), and
+ * a value that is not valid JSON counts as no ids instead of failing the upgrade.
+ */
+internal val MIGRATION_5_6 = Migration(5, 6) { connection ->
+    connection.execSQL("ALTER TABLE child_profiles ADD COLUMN auto_add_new_collections INTEGER NOT NULL DEFAULT 0")
+    connection.execSQL("ALTER TABLE child_profiles ADD COLUMN neutral_new_card INTEGER NOT NULL DEFAULT 0")
+    connection.execSQL("UPDATE child_profiles SET neutral_new_card = 1")
+    connection.execSQL(
+        "CREATE TABLE IF NOT EXISTS child_collections (child_id TEXT NOT NULL, collection_id TEXT NOT NULL, " +
+            "auto_added INTEGER NOT NULL, new_until INTEGER, opened INTEGER NOT NULL, " +
+            "PRIMARY KEY(child_id, collection_id))",
+    )
+    connection.execSQL(
+        "INSERT OR IGNORE INTO child_collections (child_id, collection_id, auto_added, new_until, opened) " +
+            "SELECT p.id, j.value, 0, NULL, 0 FROM child_profiles AS p, " +
+            "json_each(CASE WHEN json_valid(p.allowed_collection_ids) THEN p.allowed_collection_ids ELSE '[]' END) AS j",
+    )
+}
+
 /** Same driver, dispatcher and migrations on every platform: bundled SQLite, queries off the main thread. */
 fun RoomDatabase.Builder<FeeloDatabase>.buildFeelo(): FeeloDatabase =
     setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
         .build()
 
 /**

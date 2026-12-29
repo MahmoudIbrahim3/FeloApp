@@ -1,5 +1,6 @@
 package com.mahmoud.feelo.core.domain.usecase
 
+import com.mahmoud.feelo.core.domain.catalog.switchByParent
 import com.mahmoud.feelo.core.domain.repository.BillingRepository
 import com.mahmoud.feelo.core.domain.repository.CatalogRepository
 import com.mahmoud.feelo.core.domain.repository.IdGenerator
@@ -10,6 +11,7 @@ import com.mahmoud.feelo.core.model.AgeBand
 import com.mahmoud.feelo.core.model.ChildProfile
 import com.mahmoud.feelo.core.model.Collection
 import com.mahmoud.feelo.core.model.DailyLimit
+import com.mahmoud.feelo.core.model.KnownCollection
 import com.mahmoud.feelo.core.model.SubscriptionLimits
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -22,6 +24,9 @@ data class NewChild(
     val ageBand: AgeBand,
     val allowedCollectionIds: Set<String>,
     val dailyLimit: DailyLimit,
+    /** Every collection the parent saw while choosing, picked or not: none is offered again as new. */
+    val shownCollectionIds: Set<String> = allowedCollectionIds,
+    val autoAddNewCollections: Boolean = true,
 ) {
     val isValid: Boolean get() = isValidNickname(nickname)
 }
@@ -77,8 +82,10 @@ class AddChildUseCase(
             ageBand = child.ageBand,
             allowedCollectionIds = child.allowedCollectionIds,
             dailyLimit = child.dailyLimit,
+            autoAddNewCollections = child.autoAddNewCollections,
         )
-        profiles.upsert(profile)
+        // Known without a date: nothing gets a "جديد" badge at this point.
+        profiles.upsert(profile, known = (child.shownCollectionIds + child.allowedCollectionIds).map { KnownCollection(it) })
         settings.setActiveChildId(profile.id)
         return profile.id
     }
@@ -108,16 +115,16 @@ class UpdateChildSettingsUseCase(
     private val catalog: CatalogRepository,
 ) {
     suspend fun setDailyLimit(childId: String, limit: DailyLimit) {
-        val child = profiles.getProfile(childId) ?: return
-        if (child.dailyLimit != limit) profiles.upsert(child.copy(dailyLimit = limit))
+        profiles.edit(childId) { it.copy(profile = it.profile.copy(dailyLimit = limit)) }
     }
 
-    /** Returns false when the change was refused (unknown child, or a collection that is not in the catalog). */
+    /**
+     * The collection's own switch. The parent has decided, so it is known from now on: it is never
+     * offered or switched on by itself again.
+     * Returns false when the change was refused (unknown child, or a collection that is not in the catalog).
+     */
     suspend fun setCollectionAllowed(childId: String, collectionId: String, allowed: Boolean): Boolean {
-        val child = profiles.getProfile(childId) ?: return false
         if (allowed && catalog.observeCollections().first().none { it.id == collectionId }) return false
-        val ids = if (allowed) child.allowedCollectionIds + collectionId else child.allowedCollectionIds - collectionId
-        if (ids != child.allowedCollectionIds) profiles.upsert(child.copy(allowedCollectionIds = ids))
-        return true
+        return profiles.edit(childId) { it.switchByParent(collectionId, allowed) } != null
     }
 }

@@ -19,7 +19,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 class HomeViewModelTest {
 
     private fun TestScope.viewModel(f: ChildFixture) =
-        HomeViewModel(CHILD, f.homeFeed, f.quota).also { advanceUntilIdle() }
+        HomeViewModel(CHILD, f.homeFeed, f.quota, f.observeNew).also { advanceUntilIdle() }
 
     @Test
     fun contentHasNameQuotaCollectionsAndShelves() = runViewModelTest {

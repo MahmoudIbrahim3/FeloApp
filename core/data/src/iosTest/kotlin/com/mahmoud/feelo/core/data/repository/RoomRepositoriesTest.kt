@@ -17,11 +17,13 @@ import com.mahmoud.feelo.core.model.ChildProfile
 import com.mahmoud.feelo.core.model.DailyLimit
 import com.mahmoud.feelo.core.model.Favorite
 import com.mahmoud.feelo.core.model.HiddenVideo
+import com.mahmoud.feelo.core.model.KnownCollection
 import com.mahmoud.feelo.core.model.WatchEvent
 import com.mahmoud.feelo.core.model.WatchSource
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -30,7 +32,10 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -39,7 +44,7 @@ import kotlinx.datetime.TimeZone
 class RoomRepositoriesTest {
 
     private val db: FeeloDatabase = inMemoryFeeloDatabase()
-    private val profiles = RoomProfileRepository(db.profileDao())
+    private val profiles = RoomProfileRepository(db)
     private val history = RoomWatchHistoryRepository(db.watchHistoryDao())
     private val favorites = RoomFavoritesRepository(db.favoritesDao())
     private val hidden = RoomHiddenVideosRepository(db.hiddenVideosDao())
@@ -78,6 +83,67 @@ class RoomRepositoriesTest {
         assertEquals(emptySet(), hidden.getHiddenIds("c1"))
         assertEquals(0, history.getExtraVideos("c1", LocalDate(2026, 11, 4)))
         assertEquals(listOf("c2"), profiles.observeProfiles().first().map { it.id })
+    }
+
+    @Test
+    fun knownCollectionsAreSavedWithTheChildAndDeletedWithIt() = runTest {
+        profiles.upsert(child, known = listOf(KnownCollection("letters"), KnownCollection("numbers")))
+        profiles.upsert(child.copy(id = "c2"), known = listOf(KnownCollection("letters")))
+        assertEquals(setOf("letters", "numbers"), profiles.observeSettings("c1").first()?.known?.keys)
+
+        profiles.delete("c1")
+        assertNull(profiles.observeSettings("c1").first())
+
+        // The same id again starts empty: nothing was left behind. The other child keeps its own.
+        profiles.upsert(child)
+        assertEquals(emptyMap(), profiles.observeSettings("c1").first()?.known)
+        assertEquals(setOf("letters"), profiles.observeSettings("c2").first()?.known?.keys)
+    }
+
+    @Test
+    fun editSavesTheProfileAndTheKnownCollectionsTogether() = runTest {
+        profiles.upsert(child, known = listOf(KnownCollection("letters")))
+        val added = KnownCollection("stories", autoAdded = true, newUntil = now + 1.hours)
+
+        profiles.edit("c1") {
+            it.copy(
+                profile = it.profile.copy(allowedCollectionIds = it.profile.allowedCollectionIds + "stories"),
+                known = it.known + ("stories" to added),
+            )
+        }
+
+        val saved = profiles.observeSettings("c1").first()
+        assertEquals(setOf("letters", "numbers", "stories"), saved?.profile?.allowedCollectionIds)
+        assertEquals(added, saved?.known?.get("stories"))
+        assertNull(profiles.edit("nobody") { it })
+    }
+
+    @Test
+    fun aFailedEditSavesNothing() = runTest {
+        profiles.upsert(child)
+        assertFailsWith<IllegalStateException> { profiles.edit("c1") { error("stop") } }
+        assertEquals(child, profiles.getProfile("c1"))
+    }
+
+    @Test
+    fun aLimitChangeDuringAnAutoAddLosesNeitherEdit() = runTest {
+        profiles.upsert(child)
+        coroutineScope {
+            repeat(20) { i ->
+                launch(Dispatchers.Default) {
+                    profiles.edit("c1") {
+                        it.copy(profile = it.profile.copy(allowedCollectionIds = it.profile.allowedCollectionIds + "new$i"))
+                    }
+                }
+                launch(Dispatchers.Default) {
+                    profiles.edit("c1") { it.copy(profile = it.profile.copy(dailyLimit = DailyLimit.Videos(10))) }
+                }
+            }
+        }
+
+        val saved = profiles.getProfile("c1")
+        assertEquals(DailyLimit.Videos(10), saved?.dailyLimit)
+        assertEquals(child.allowedCollectionIds + (0 until 20).map { "new$it" }, saved?.allowedCollectionIds)
     }
 
     @Test

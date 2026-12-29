@@ -3,8 +3,10 @@ package com.mahmoud.feelo.core.data.db
 import com.mahmoud.feelo.core.data.catalog.FakeCatalogDataSource
 import com.mahmoud.feelo.core.model.AgeBand
 import com.mahmoud.feelo.core.model.ChildProfile
+import com.mahmoud.feelo.core.model.ChildSettings
 import com.mahmoud.feelo.core.model.DailyLimit
 import com.mahmoud.feelo.core.model.Favorite
+import com.mahmoud.feelo.core.model.KnownCollection
 import com.mahmoud.feelo.core.model.WatchEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +24,24 @@ class MappersTest {
         assertEquals(videos, videos.toEntity().toModel())
         assertEquals(minutes, minutes.toEntity().toModel())
         assertEquals("minutes", minutes.toEntity().limitType)
+    }
+
+    @Test
+    fun newCollectionSettingsRoundTrip() {
+        val profile = ChildProfile(
+            "c1", "عُمر", 0xFFFFB627, AgeBand.A6_8, setOf("letters"), DailyLimit.Videos(3),
+            autoAddNewCollections = true,
+            neutralNewCard = true,
+        )
+        val known = listOf(
+            KnownCollection("letters"),
+            KnownCollection("numbers", autoAdded = true, newUntil = instant, opened = true),
+        )
+
+        val row = ChildSettingsRow(profile.toEntity(), known.map { it.toEntity("c1") })
+
+        assertEquals(ChildSettings(profile, known.associateBy { it.collectionId }), row.toModel())
+        assertEquals(listOf("c1", "c1"), row.known.map { it.childId })
     }
 
     @Test

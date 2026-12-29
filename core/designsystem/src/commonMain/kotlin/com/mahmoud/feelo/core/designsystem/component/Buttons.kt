@@ -171,6 +171,8 @@ fun IconButtonLarge(
     /** Overrides the 56 / 48dp size (the child Home lock is 52dp, like the avatar). */
     buttonSize: Dp? = null,
     iconSize: Dp? = null,
+    /** A small dot: something is waiting behind the button. Say so in [contentDescription] too. */
+    showDot: Boolean = false,
 ) {
     val colors = FeeloTheme.colors
     val sizes = FeeloTheme.sizes
@@ -205,6 +207,8 @@ fun IconButtonLarge(
             tint = if (iconTint != Color.Unspecified) iconTint else content,
             size = iconSize ?: if (compact) 22.dp else 26.dp,
         )
+        // Far enough in that a round button's edge doesn't cut it.
+        if (showDot) AttentionDot(Modifier.align(Alignment.TopEnd).padding(top = size * 0.16f, end = size * 0.16f))
     }
 }
 

@@ -50,7 +50,8 @@ Rules: features depend only on core modules, never on each other. Navigation liv
 - `AgeBand`: A3_5, A6_8, A9_12 (Google Play Families groups; wire values "3-5", "6-8", "9-12")
 - `Collection(id, slug, titleAr, cover: CoverStyle(bg, fg, glyph | icon), ageBands, sortOrder)`
 - `Video(youtubeId, collectionId, titleAr, durationSec, thumbnailUrl, tags, ageBands, sortOrder, madeForKids, embeddable, refreshedAt)`
-- `ChildProfile(id, nickname, avatarColor, ageBand, allowedCollectionIds, dailyLimit: Videos(n) | Minutes(m))`
+- `ChildProfile(id, nickname, avatarColor, ageBand, allowedCollectionIds, dailyLimit: Videos(n) | Minutes(m), autoAddNewCollections, neutralNewCard)`
+- `KnownCollection(collectionId, autoAdded, newUntil, opened)`, per child: collections the parent already saw or decided on. `ChildSettings(profile, known)` is read and saved together.
 - `WatchEvent(id, childId, youtubeId, startedAt, watchedSec, completed)`
 - `Favorite(childId, youtubeId)` · `HiddenVideo(childId, youtubeId)`
 
@@ -61,6 +62,9 @@ Rules: features depend only on core modules, never on each other. Navigation liv
 - The dashboard also has -1 (10 minutes in minutes mode), for today only. It can go below the daily limit, but never below what was already watched and never to zero. Picking another daily limit drops the reduction.
 - Up Next = 1 primary choice (next video in the same collection) + up to 2 by shared tag. Exclude videos watched today and hidden videos. Never more than 3 choices.
 - A child only sees collections allowed for their profile AND matching their age band. Hidden videos never appear for that child.
+- New collections: a collection is new for a child when it is published, matches the age band, has at least one video that child can watch, is not switched on and is not known. After every successful sync (never a failed one), auto-add on switches new ones on for each child; off leaves them for the parent (dashboard card, dot on child Home's lock button). Auto-add is on by default for new children and off for children from before Room v6.
+- Once known, a collection is never offered or switched on by itself again, even if it is unpublished and comes back. The rules live in `NewCollections.kt` (`core:domain`); every change to a child goes through `ProfileRepository.edit`, one transaction, so a sync and the parent never overwrite each other.
+- Added collections come first on child Home with a "جديد" badge for 7 days or until the child opens them. The order changes only when the child comes to Home, never while they are looking.
 - When a parent hides a video, send `{youtubeId, reason: "parent_hidden"}` to the backend with no device, user or child identifiers.
 - Subscriptions: nothing a child can watch ever depends on the subscription; child mode never shows locks, prices or the paywall. The paywall is only reachable in parent mode (after the PIN): from a locked extra child, "+" at the free limit, the dashboard's subscription link, and the Activity week card. Prices, periods and trials come only from the store.
 - Expiry never changes settings or history: only the first (oldest) child stays usable (the others keep everything and come back with the subscription), and Activity shows today only (history keeps being recorded).

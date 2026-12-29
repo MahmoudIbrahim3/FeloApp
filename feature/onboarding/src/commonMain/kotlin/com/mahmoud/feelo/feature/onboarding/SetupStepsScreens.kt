@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mahmoud.feelo.core.designsystem.component.AgeBandPicker
+import com.mahmoud.feelo.core.designsystem.component.AutoAddCollectionsRow
 import com.mahmoud.feelo.core.designsystem.component.AvatarColorPicker
 import com.mahmoud.feelo.core.designsystem.component.CollectionPickCard
 import com.mahmoud.feelo.core.designsystem.component.ConsentNotice
@@ -314,6 +315,14 @@ fun SetupCollectionsScreen(state: OnboardingUiState, onEvent: (OnboardingEvent) 
                     }
                 }
             }
+            Spacer(Modifier.height(spacing.md))
+            AutoAddCollectionsRow(
+                checked = state.autoAddNewCollections,
+                onCheckedChange = { onEvent(OnboardingEvent.AutoAddChanged(it)) },
+                modifier = Modifier
+                    .background(colors.surface, FeeloTheme.shapes.cardSmall)
+                    .padding(horizontal = spacing.md, vertical = spacing.xxs),
+            )
         }
         Spacer(Modifier.height(spacing.xl))
         Row(verticalAlignment = Alignment.CenterVertically) {

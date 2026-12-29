@@ -85,7 +85,7 @@ val dataModule: Module = module {
     single { PinHasher() }
 
     single<CatalogRepository> { OfflineFirstCatalogRepository(get<FeeloDatabase>().catalogDao(), get(), get(), get()) }
-    single<ProfileRepository> { RoomProfileRepository(get<FeeloDatabase>().profileDao()) }
+    single<ProfileRepository> { RoomProfileRepository(get<FeeloDatabase>()) }
     single<WatchHistoryRepository> { RoomWatchHistoryRepository(get<FeeloDatabase>().watchHistoryDao()) }
     single<FavoritesRepository> { RoomFavoritesRepository(get<FeeloDatabase>().favoritesDao()) }
     single<HiddenVideosRepository> { RoomHiddenVideosRepository(get<FeeloDatabase>().hiddenVideosDao()) }

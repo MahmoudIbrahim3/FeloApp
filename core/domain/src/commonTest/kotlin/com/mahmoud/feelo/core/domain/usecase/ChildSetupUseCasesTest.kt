@@ -11,6 +11,7 @@ import com.mahmoud.feelo.core.domain.testing.child
 import com.mahmoud.feelo.core.domain.testing.collection
 import com.mahmoud.feelo.core.model.AgeBand
 import com.mahmoud.feelo.core.model.DailyLimit
+import com.mahmoud.feelo.core.model.KnownCollection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -65,6 +66,23 @@ class ChildSetupUseCasesTest {
     fun addChildKeepsEveryChosenCollectionOnTheFreePlan() = runTest {
         val id = addChild(newChild(allowed = setOf("letters", "stories")))
         assertEquals(setOf("letters", "stories"), profiles.getProfile(id)?.allowedCollectionIds)
+    }
+
+    @Test
+    fun everythingTheParentSawIsKnown_withoutABadge_andAutoAddIsOnByDefault() = runTest {
+        val id = addChild(newChild(allowed = setOf("letters")).copy(shownCollectionIds = setOf("letters", "numbers", "stories")))
+
+        val saved = assertNotNull(profiles.settings(id))
+        assertEquals(setOf("letters"), saved.profile.allowedCollectionIds)
+        assertTrue(saved.profile.autoAddNewCollections)
+        assertFalse(saved.profile.neutralNewCard)
+        assertEquals(listOf("letters", "numbers", "stories").associateWith { KnownCollection(it) }, saved.known)
+    }
+
+    @Test
+    fun autoAddCanBeSwitchedOffForANewChild() = runTest {
+        val id = addChild(newChild().copy(autoAddNewCollections = false))
+        assertEquals(false, profiles.getProfile(id)?.autoAddNewCollections)
     }
 
     @Test

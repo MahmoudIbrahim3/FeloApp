@@ -13,6 +13,7 @@ import com.mahmoud.feelo.core.domain.repository.BillingRepository
 import com.mahmoud.feelo.core.domain.repository.ProfileRepository
 import com.mahmoud.feelo.core.domain.repository.SettingsRepository
 import com.mahmoud.feelo.core.domain.usecase.AddChildUseCase
+import com.mahmoud.feelo.core.domain.usecase.AnswerNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.CompleteOnboardingUseCase
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
 import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
@@ -22,8 +23,10 @@ import com.mahmoud.feelo.core.domain.usecase.GetWeeklyActivityUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.HideVideoUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
+import com.mahmoud.feelo.core.domain.usecase.ObserveNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.SyncCatalogUseCase
 import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
+import com.mahmoud.feelo.core.domain.usecase.SetAutoAddUseCase
 import com.mahmoud.feelo.core.domain.usecase.UpdateChildSettingsUseCase
 import com.mahmoud.feelo.feature.onboarding.OnboardingMode
 import com.mahmoud.feelo.feature.onboarding.OnboardingViewModel
@@ -96,6 +99,9 @@ fun rememberDashboardViewModel(): DashboardViewModel {
                     observeAccess = koin.get<ObserveAccessUseCase>(),
                     connectBilling = koin.get<ConnectBillingUseCase>(),
                     countVideos = koin.get<CountCollectionVideosUseCase>(),
+                    observeNewCollections = koin.get<ObserveNewCollectionsUseCase>(),
+                    answerNewCollections = koin.get<AnswerNewCollectionsUseCase>(),
+                    setAutoAdd = koin.get<SetAutoAddUseCase>(),
                 )
             }
         },

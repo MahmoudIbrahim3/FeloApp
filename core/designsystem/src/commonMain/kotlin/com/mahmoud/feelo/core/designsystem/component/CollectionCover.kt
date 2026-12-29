@@ -54,7 +54,7 @@ import org.jetbrains.compose.resources.stringResource
  * The tile is [size] square (84dp default, ≥ 56dp child touch target) with the title under it.
  * The whole cover is exactly [size] wide, so a row of covers is evenly spaced whatever the
  * titles. A title takes up to two lines, then ends with "…"; the room for both lines is always kept,
- * so the row's height does not change while it scrolls.
+ * so the row's height does not change while it scrolls. [isNew] puts a "جديد" badge on the tile.
  */
 @Composable
 fun CollectionCover(
@@ -65,6 +65,7 @@ fun CollectionCover(
     size: Dp = FeeloTheme.sizes.collectionCover,
     tileShape: Shape = FeeloTheme.shapes.cardSmall,
     titleStyle: TextStyle = FeeloTheme.typography.labelLarge,
+    isNew: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Column(
@@ -74,7 +75,10 @@ fun CollectionCover(
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CoverTile(style = style, size = size, shape = tileShape)
+        Box {
+            CoverTile(style = style, size = size, shape = tileShape)
+            if (isNew) NewBadge(Modifier.align(Alignment.TopStart).padding(FeeloTheme.spacing.xxs))
+        }
         if (title != null) {
             Spacer(Modifier.height(FeeloTheme.spacing.xs))
             Text(

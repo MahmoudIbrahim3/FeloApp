@@ -291,7 +291,7 @@ Every network call the app makes, and what it sends. All of them use HTTPS.
 | 6 | Purchase / restore | Google Play Billing / Apple StoreKit | Handled by the OS store with the parent's store account | Transactions | — |
 | — | Never from the app | YouTube Data API | Only our backend's scheduled `videos.list` (server-to-server, no user data) | | `supabase/functions/refresh-youtube-data/index.ts:94` |
 
-Stored only on the device: child profiles (nickname, avatar color, age band, allowed collections, daily limit), watch events, favorites, hidden videos, extra grants, cached catalog, settings (including the parent's consent flag and the last subscription status: full yes/no, end date, renew, trial, store, manage URL; no ids), the PIN hash (Keystore/Keychain), Coil image cache, RevenueCat's own cache once it has been configured (anonymous id, last entitlement).
+Stored only on the device: child profiles (nickname, avatar color, age band, allowed collections, daily limit, the auto-add setting), which collections the parent already knows about (added automatically or not, until when they count as new, opened by the child or not), watch events, favorites, hidden videos, extra grants, cached catalog, settings (including the parent's consent flag and the last subscription status: full yes/no, end date, renew, trial, store, manage URL; no ids), the PIN hash (Keystore/Keychain), Coil image cache, RevenueCat's own cache once it has been configured (anonymous id, last entitlement).
 
 ## Google Play Data safety answers
 
@@ -333,7 +333,7 @@ Placeholders in `[brackets]` come from D7. The text describes the app **as of Ph
 >
 > **The short version.** Feelo has no accounts, no ads from us, and no analytics or tracking. Your children's names, ages, settings and viewing history stay on your device. We never sell data.
 >
-> **What stays on your device.** The nickname, avatar color and age group you enter for each child; their daily limit and allowed collections; which videos they watched, liked or that you hid; and your parent PIN, stored only as a salted, one-way hash in the device's secure storage. None of this is sent to us or anyone else. Uninstalling the app deletes it. On Android it is excluded from device backups.
+> **What stays on your device.** The nickname, avatar color and age group you enter for each child; their daily limit, allowed collections and whether new collections are added automatically; which new collections were already shown, added or opened; which videos they watched, liked or that you hid; and your parent PIN, stored only as a salted, one-way hash in the device's secure storage. None of this is sent to us or anyone else. Uninstalling the app deletes it. On Android it is excluded from device backups.
 >
 > **What leaves your device, and why**
 > 1. **Catalog updates.** The app downloads the list of reviewed videos from our server (hosted by Supabase in [region]). These requests contain no information about you or your children.
@@ -360,7 +360,7 @@ Placeholders in `[brackets]` come from D7. The text describes the app **as of Ph
 >
 > **باختصار.** Feelo مفيهوش حسابات، ومفيهوش إعلانات مننا، ولا أي أدوات تحليل أو تتبّع. أسامي ولادك وأعمارهم وإعداداتهم واللي اتفرجوا عليه بيفضلوا على جهازك بس. وعمرنا ما بنبيع أي بيانات.
 >
-> **اللي بيفضل على جهازك.** اسم الدلع واللون والسن اللي بتكتبهم لكل طفل، والحد اليومي والكوليكشنز المسموحة، والفيديوهات اللي اتفرجوا عليها أو حبّوها أو اللي إنت خبّيتها، والرقم السري بتاعك، ودا بيتخزن بس كبصمة مشفّرة ما ينفعش ترجع رقم، في التخزين الآمن بتاع الجهاز. مفيش حاجة من دي بتتبعت لنا ولا لأي حد. لو مسحت التطبيق بتتمسح كلها، وعلى أندرويد مش بتدخل في الباك أب.
+> **اللي بيفضل على جهازك.** اسم الدلع واللون والسن اللي بتكتبهم لكل طفل، والحد اليومي والكوليكشنز المسموحة، وإذا كانت المجموعات الجديدة بتتضاف تلقائيًا، وأنهي مجموعات جديدة ظهرت لك أو اتضافت أو اتفتحت، والفيديوهات اللي اتفرجوا عليها أو حبّوها أو اللي إنت خبّيتها، والرقم السري بتاعك، ودا بيتخزن بس كبصمة مشفّرة ما ينفعش ترجع رقم، في التخزين الآمن بتاع الجهاز. مفيش حاجة من دي بتتبعت لنا ولا لأي حد. لو مسحت التطبيق بتتمسح كلها، وعلى أندرويد مش بتدخل في الباك أب.
 >
 > **اللي بيخرج من جهازك وليه**
 > ١. **تحديث الكتالوج.** التطبيق بينزّل قايمة الفيديوهات اللي راجعناها من السيرفر بتاعنا (على Supabase في [المنطقة]). الطلبات دي مفيهاش أي معلومة عنك أو عن ولادك.

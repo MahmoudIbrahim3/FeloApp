@@ -29,6 +29,7 @@ import com.mahmoud.feelo.feature.child.done.DoneTodayRoute
 import com.mahmoud.feelo.feature.child.favorites.FavoritesEffect
 import com.mahmoud.feelo.feature.child.favorites.FavoritesRoute
 import com.mahmoud.feelo.feature.child.home.HomeEffect
+import com.mahmoud.feelo.feature.child.home.HomeEvent
 import com.mahmoud.feelo.feature.child.home.HomeRoute
 import com.mahmoud.feelo.feature.child.player.PlayerEffect
 import com.mahmoud.feelo.feature.child.player.PlayerRoute
@@ -140,8 +141,11 @@ fun FeeloNavHost() {
 
         composable<HomeDest> { entry ->
             val dest = entry.toRoute<HomeDest>()
+            val viewModel = rememberHomeViewModel(dest.childId)
+            // This destination's own lifecycle: back from another screen, or back to the app.
+            LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onEvent(HomeEvent.Entered) }
             HomeRoute(
-                viewModel = rememberHomeViewModel(dest.childId),
+                viewModel = viewModel,
                 onEffect = { effect ->
                     when (effect) {
                         is HomeEffect.OpenVideo -> nav.navigate(

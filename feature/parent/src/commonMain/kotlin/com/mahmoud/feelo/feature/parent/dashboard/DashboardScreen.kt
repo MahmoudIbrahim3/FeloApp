@@ -44,11 +44,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mahmoud.feelo.core.designsystem.component.AutoAddCollectionsRow
 import com.mahmoud.feelo.core.designsystem.component.CoverTile
 import com.mahmoud.feelo.core.designsystem.component.DailyLimitPicker
 import com.mahmoud.feelo.core.designsystem.component.Icon
 import com.mahmoud.feelo.core.designsystem.component.IconButtonLarge
 import com.mahmoud.feelo.core.designsystem.component.IconButtonTone
+import com.mahmoud.feelo.core.designsystem.component.NewBadge
 import com.mahmoud.feelo.core.designsystem.component.ProgressTrack
 import com.mahmoud.feelo.core.designsystem.component.PrimaryButton
 import com.mahmoud.feelo.core.designsystem.component.PrimaryButtonTone
@@ -57,6 +59,7 @@ import com.mahmoud.feelo.core.designsystem.component.Toggle
 import com.mahmoud.feelo.core.designsystem.component.ageBandLabel
 import com.mahmoud.feelo.core.designsystem.component.ageBandRange
 import com.mahmoud.feelo.core.designsystem.component.ltrIsolate
+import com.mahmoud.feelo.core.designsystem.component.nameIsolate
 import com.mahmoud.feelo.core.designsystem.icon.FeeloIcon
 import com.mahmoud.feelo.core.designsystem.icon.FeeloIcons
 import com.mahmoud.feelo.core.designsystem.preview.FeeloPreview
@@ -78,9 +81,12 @@ import com.mahmoud.feelo.feature.parent.resources.dash_activity
 import com.mahmoud.feelo.feature.parent.resources.dash_add_child
 import com.mahmoud.feelo.feature.parent.resources.dash_child_chip
 import com.mahmoud.feelo.feature.parent.resources.dash_child_locked
+import com.mahmoud.feelo.feature.parent.resources.dash_collection_auto_added
+import com.mahmoud.feelo.feature.parent.resources.dash_collection_new
 import com.mahmoud.feelo.feature.parent.resources.dash_collection_off
 import com.mahmoud.feelo.feature.parent.resources.dash_collection_on
 import com.mahmoud.feelo.feature.parent.resources.dash_collection_row
+import com.mahmoud.feelo.feature.parent.resources.dash_collection_row_labeled
 import com.mahmoud.feelo.feature.parent.resources.dash_collections_caption
 import com.mahmoud.feelo.feature.parent.resources.dash_collections_title
 import com.mahmoud.feelo.feature.parent.resources.dash_grant_minutes_plus
@@ -95,6 +101,12 @@ import com.mahmoud.feelo.feature.parent.resources.dash_lock
 import com.mahmoud.feelo.feature.parent.resources.dash_minutes_count
 import com.mahmoud.feelo.feature.parent.resources.dash_minutes_of
 import com.mahmoud.feelo.feature.parent.resources.dash_minutes_watched
+import com.mahmoud.feelo.feature.parent.resources.dash_new_add
+import com.mahmoud.feelo.feature.parent.resources.dash_new_always
+import com.mahmoud.feelo.feature.parent.resources.dash_new_not_now
+import com.mahmoud.feelo.feature.parent.resources.dash_new_separator
+import com.mahmoud.feelo.feature.parent.resources.dash_new_title
+import com.mahmoud.feelo.feature.parent.resources.dash_new_title_neutral
 import com.mahmoud.feelo.feature.parent.resources.dash_no_children
 import com.mahmoud.feelo.feature.parent.resources.dash_subscribed
 import com.mahmoud.feelo.feature.parent.resources.dash_subscription
@@ -192,14 +204,19 @@ private fun Content(state: DashboardUiState.Content, onEvent: (DashboardEvent) -
             defaultMinutes = DailyLimitOptions.DEFAULT_MINUTES,
         )
     }
+    state.newCollections?.let { NewCollections(it, state.selected.nickname, onEvent) }
     Card {
         CardHeader(
             title = stringResource(Res.string.dash_collections_title),
             caption = stringResource(Res.string.dash_collections_caption, ageBandRange(state.selected.ageBand, isolated = true)),
         )
         Spacer(Modifier.height(spacing.xs))
-        state.collections.forEachIndexed { index, toggle ->
-            if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(FeeloTheme.colors.divider))
+        AutoAddCollectionsRow(
+            checked = state.selected.autoAddNewCollections,
+            onCheckedChange = { onEvent(DashboardEvent.AutoAddChanged(it)) },
+        )
+        state.collections.forEach { toggle ->
+            Box(Modifier.fillMaxWidth().height(1.dp).background(FeeloTheme.colors.divider))
             CollectionRow(toggle) { on -> onEvent(DashboardEvent.CollectionToggled(toggle.collection.id, on)) }
         }
     }
@@ -417,20 +434,76 @@ private fun grantedAmount(videos: Int, minutesMode: Boolean): String =
     }
 
 /**
+ * Collections waiting for the parent: their names and three answers. Built from the dashboard's
+ * card and buttons (no design image yet).
+ */
+@Composable
+private fun NewCollections(card: NewCollectionsCard, childName: String, onEvent: (DashboardEvent) -> Unit) {
+    val colors = FeeloTheme.colors
+    val spacing = FeeloTheme.spacing
+    Card {
+        Text(
+            stringResource(
+                if (card.neutral) Res.string.dash_new_title_neutral else Res.string.dash_new_title,
+                nameIsolate(childName.trim()),
+            ),
+            style = FeeloTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold),
+            color = colors.ink,
+        )
+        Spacer(Modifier.height(spacing.xs))
+        Text(
+            card.collections.joinToString(stringResource(Res.string.dash_new_separator) + " ") { it.titleAr },
+            style = FeeloTheme.typography.bodyMedium,
+            color = colors.muted,
+        )
+        Spacer(Modifier.height(spacing.md))
+        PrimaryButton(
+            text = stringResource(Res.string.dash_new_add),
+            onClick = { onEvent(DashboardEvent.AddNewClicked) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(spacing.xs))
+        PrimaryButton(
+            text = stringResource(Res.string.dash_new_always),
+            onClick = { onEvent(DashboardEvent.AlwaysAddNewClicked) },
+            tone = PrimaryButtonTone.Cream,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(spacing.xxs))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = FeeloTheme.sizes.minTouchTarget)
+                .clip(FeeloTheme.shapes.button)
+                .clickable(role = Role.Button) { onEvent(DashboardEvent.NotNowClicked) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(stringResource(Res.string.dash_new_not_now), style = FeeloTheme.typography.labelLarge, color = colors.primary)
+        }
+    }
+}
+
+/**
  * One collection: its cover tile (same style as Home), name and video count, and the switch.
- * The whole row is one switch for screen readers: "{name}، 48 فيديو، مفعّلة".
+ * The whole row is one switch for screen readers: "{name}، 48 فيديو، مفعّلة", then its label if any.
  */
 @Composable
 private fun CollectionRow(toggle: CollectionToggle, onChange: (Boolean) -> Unit) {
     val colors = FeeloTheme.colors
     val collection = toggle.collection
     val count = pluralStringResource(Res.plurals.dash_videos_watched, toggle.videoCount, toggle.videoCount.toString())
-    val description = stringResource(
+    val label = when (toggle.label) {
+        CollectionLabel.New -> stringResource(Res.string.dash_collection_new)
+        CollectionLabel.AutoAdded -> stringResource(Res.string.dash_collection_auto_added)
+        null -> null
+    }
+    val row = stringResource(
         Res.string.dash_collection_row,
         collection.titleAr,
         count,
         stringResource(if (toggle.allowed) Res.string.dash_collection_on else Res.string.dash_collection_off),
     )
+    val description = if (label == null) row else stringResource(Res.string.dash_collection_row_labeled, row, label)
     Row(
         Modifier
             .fillMaxWidth()
@@ -450,7 +523,13 @@ private fun CollectionRow(toggle: CollectionToggle, onChange: (Boolean) -> Unit)
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(count, style = FeeloTheme.typography.bodySmall.copy(fontSize = 12.sp), color = colors.muted, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(count, style = FeeloTheme.typography.bodySmall.copy(fontSize = 12.sp), color = colors.muted, maxLines = 1)
+                if (label != null) {
+                    Spacer(Modifier.size(FeeloTheme.spacing.xs))
+                    NewBadge(text = label)
+                }
+            }
         }
         Toggle(checked = toggle.allowed, onCheckedChange = onChange)
     }
@@ -518,10 +597,18 @@ private val previewContent = DashboardUiState.Content(
     lockedChildIds = setOf("c2"),
     addChild = AddChildAction.Subscribe,
 )
+private val previewNewContent = previewContent.copy(
+    collections = previewContent.collections.zip(listOf(CollectionLabel.AutoAdded, CollectionLabel.New)) { row, label -> row.copy(label = label) },
+    newCollections = NewCollectionsCard(listOf(previewContent.collections.last().collection), neutral = false),
+)
 
 @Preview
 @Composable
 private fun DashboardPreview() = FeeloPreview { DashboardScreen(previewContent, {}) }
+
+@Preview
+@Composable
+private fun DashboardNewCollectionsPreview() = FeeloPreview { DashboardScreen(previewNewContent, {}) }
 
 @Preview
 @Composable

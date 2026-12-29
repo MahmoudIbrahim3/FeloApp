@@ -5,6 +5,7 @@ import com.mahmoud.feelo.core.domain.testing.CHILD
 import com.mahmoud.feelo.core.domain.testing.Catalog
 import com.mahmoud.feelo.core.domain.testing.FULL
 import com.mahmoud.feelo.core.domain.testing.FakeBillingRepository
+import com.mahmoud.feelo.core.domain.testing.FakeHiddenVideosRepository
 import com.mahmoud.feelo.core.domain.testing.FakeProfileRepository
 import com.mahmoud.feelo.core.domain.testing.FakeSettingsRepository
 import com.mahmoud.feelo.core.domain.testing.FakeWatchHistoryRepository
@@ -14,18 +15,22 @@ import com.mahmoud.feelo.core.domain.testing.TestClock
 import com.mahmoud.feelo.core.domain.testing.child
 import com.mahmoud.feelo.core.domain.testing.kuwait
 import com.mahmoud.feelo.core.domain.testing.runViewModelTest
+import com.mahmoud.feelo.core.domain.usecase.AnswerNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
 import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
+import com.mahmoud.feelo.core.domain.usecase.ObserveNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
+import com.mahmoud.feelo.core.domain.usecase.SetAutoAddUseCase
 import com.mahmoud.feelo.core.domain.usecase.UpdateChildSettingsUseCase
 import com.mahmoud.feelo.core.model.AgeBand
 import com.mahmoud.feelo.core.model.DailyLimit
 import com.mahmoud.feelo.core.model.Entitlement
 import com.mahmoud.feelo.feature.parent.dashboard.AddChildAction
+import com.mahmoud.feelo.feature.parent.dashboard.CollectionLabel
 import com.mahmoud.feelo.feature.parent.dashboard.DashboardEffect
 import com.mahmoud.feelo.feature.parent.dashboard.DashboardEvent
 import com.mahmoud.feelo.feature.parent.dashboard.DashboardUiState
@@ -34,6 +39,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -48,6 +55,7 @@ class DashboardViewModelTest {
     )
     private val settings = FakeSettingsRepository(pin = "2468", onboardingDone = true, activeChildId = CHILD)
     private val history = FakeWatchHistoryRepository()
+    private val hidden = FakeHiddenVideosRepository()
 
     /** Subscribed by default: the older tests use both children. */
     private val billing = FakeBillingRepository(FULL)
@@ -66,6 +74,9 @@ class DashboardViewModelTest {
             ObserveAccessUseCase(billing, profiles),
             ConnectBillingUseCase(billing, settings, clock),
             CountCollectionVideosUseCase(catalog),
+            ObserveNewCollectionsUseCase(catalog, profiles, hidden, clock),
+            AnswerNewCollectionsUseCase(catalog, profiles, hidden, clock),
+            SetAutoAddUseCase(catalog, profiles, hidden, clock),
         )
         runCurrent()
         return vm to quota
@@ -217,6 +228,101 @@ class DashboardViewModelTest {
         assertTrue(vm.content.isSubscribed)
         assertEquals(AddChildAction.Hidden, vm.content.addChild)
         assertTrue(vm.content.lockedChildIds.isEmpty())
+    }
+
+    // New collections. In this fixture "stories" is off and not known, so it is new for CHILD.
+
+    private fun DashboardViewModel.labels() = content.collections.associate { it.collection.id to it.label }
+
+    @Test
+    fun aNewCollectionShowsTheCardAndALabelOnItsRow() = runViewModelTest {
+        val (vm, _) = dashboard()
+
+        val card = assertNotNull(vm.content.newCollections)
+        assertEquals(listOf("stories"), card.collections.map { it.id })
+        assertFalse(card.neutral)
+        assertEquals(mapOf("letters" to null, "numbers" to null, "stories" to CollectionLabel.New), vm.labels())
+    }
+
+    @Test
+    fun aChildFromBeforeTheUpdateGetsNeutralWording() = runViewModelTest {
+        profiles.upsert(child(allowed = setOf("letters", "numbers")).copy(neutralNewCard = true))
+        val (vm, _) = dashboard()
+        assertEquals(true, vm.content.newCollections?.neutral)
+    }
+
+    @Test
+    fun addThemSwitchesTheCardsCollectionsOnAndKeepsAutoAddOff() = runViewModelTest {
+        val (vm, _) = dashboard()
+        vm.onEvent(DashboardEvent.AddNewClicked)
+        runCurrent()
+
+        assertNull(vm.content.newCollections)
+        assertEquals(setOf("letters", "numbers", "stories"), vm.content.selected.allowedCollectionIds)
+        assertFalse(vm.content.selected.autoAddNewCollections)
+        // Added by the parent, not by itself.
+        assertNull(vm.labels()["stories"])
+    }
+
+    @Test
+    fun alwaysAddAlsoTurnsAutoAddOn() = runViewModelTest {
+        val (vm, _) = dashboard()
+        vm.onEvent(DashboardEvent.AlwaysAddNewClicked)
+        runCurrent()
+
+        assertNull(vm.content.newCollections)
+        assertEquals(setOf("letters", "numbers", "stories"), vm.content.selected.allowedCollectionIds)
+        assertTrue(vm.content.selected.autoAddNewCollections)
+    }
+
+    @Test
+    fun notNowHidesTheCardAndSwitchesNothingOn() = runViewModelTest {
+        val (vm, _) = dashboard()
+        vm.onEvent(DashboardEvent.NotNowClicked)
+        runCurrent()
+
+        assertNull(vm.content.newCollections)
+        assertNull(vm.labels()["stories"])
+        assertEquals(setOf("letters", "numbers"), vm.content.selected.allowedCollectionIds)
+    }
+
+    @Test
+    fun theAutoAddSwitchAddsWhatIsNew_andOffSwitchesNothingOff() = runViewModelTest {
+        val (vm, _) = dashboard()
+        vm.onEvent(DashboardEvent.AutoAddChanged(on = true))
+        runCurrent()
+
+        assertTrue(vm.content.selected.autoAddNewCollections)
+        assertNull(vm.content.newCollections)
+        assertEquals(CollectionLabel.AutoAdded, vm.labels()["stories"])
+
+        vm.onEvent(DashboardEvent.AutoAddChanged(on = false))
+        runCurrent()
+        assertFalse(vm.content.selected.autoAddNewCollections)
+        assertEquals(setOf("letters", "numbers", "stories"), vm.content.selected.allowedCollectionIds)
+    }
+
+    @Test
+    fun theCollectionsOwnSwitchAlsoAnswersTheCard() = runViewModelTest {
+        val (vm, _) = dashboard()
+        vm.onEvent(DashboardEvent.CollectionToggled("stories", allowed = true))
+        runCurrent()
+        assertNull(vm.content.newCollections)
+
+        // Off again: the parent has decided, so it is not offered as new.
+        vm.onEvent(DashboardEvent.CollectionToggled("stories", allowed = false))
+        runCurrent()
+        assertNull(vm.content.newCollections)
+        assertNull(vm.labels()["stories"])
+    }
+
+    @Test
+    fun theCardAndTheSwitchChangeOnlyTheSelectedChild() = runViewModelTest {
+        val before = profiles.settings(OTHER_CHILD)
+        val (vm, _) = dashboard()
+        vm.onEvent(DashboardEvent.AlwaysAddNewClicked)
+        runCurrent()
+        assertEquals(before, profiles.settings(OTHER_CHILD))
     }
 
     @Test

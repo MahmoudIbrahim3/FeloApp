@@ -16,8 +16,11 @@ import com.mahmoud.feelo.core.model.WatchEvent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.random.Random
@@ -26,13 +29,15 @@ import kotlin.time.Instant
 
 data class HomeFeed(
     val child: ChildProfile,
-    /** Visible collections, for the covers row. */
+    /** Visible collections, for the covers row: newly added ones first (see [HomeOrder]). */
     val collections: List<Collection>,
+    /** The ones with a "جديد" badge: added in the last 7 days and not opened by the child yet. */
+    val newCollectionIds: Set<String>,
     val continueWatching: ContinueWatching?,
     /** "جديد النهارده": a daily rotating pick, stable for the whole local day. */
     val newToday: List<Video>,
     /**
-     * One shelf per visible collection, in catalog order: up to [GetHomeFeedUseCase.SHELF_SIZE]
+     * One shelf per visible collection, in the order of [collections]: up to [GetHomeFeedUseCase.SHELF_SIZE]
      * videos next in line (a tablet row; the phone layout shows the first 2). Videos already in [continueWatching] or [newToday] are left out, so
      * nothing appears twice on Home; a collection with nothing left has no shelf.
      */
@@ -47,6 +52,29 @@ data class ContinueWatching(val video: Video, val watchedSec: Int) {
 
 data class Shelf(val collection: Collection, val videos: List<Video>)
 
+/**
+ * The order of the collections on Home, fixed for one [entry] to the screen so nothing moves
+ * while the child is looking. A collection with a badge that turns up in the middle of an entry
+ * (a sync finished) is held back until the next one.
+ */
+internal data class HomeOrder(val entry: Int, val collectionIds: List<String>) {
+    companion object {
+        /** @param visible in catalog order. */
+        fun next(previous: HomeOrder?, entry: Int, visible: VisibleCatalog, badgeIds: Set<String>): HomeOrder {
+            val ids = visible.collections.map { it.id }
+            // Nothing to watch was on screen (e.g. the very first sync just landed): nothing to keep still.
+            val nothingShown = previous?.collectionIds.orEmpty().none { it in visible.videosByCollection }
+            if (previous == null || previous.entry != entry || nothingShown) {
+                val (new, rest) = ids.partition { it in badgeIds }
+                return HomeOrder(entry, new + rest)
+            }
+            // Switched on by the parent, without a badge: shown at once, after the others.
+            val added = ids.filter { it !in previous.collectionIds && it !in badgeIds }
+            return previous.copy(collectionIds = previous.collectionIds + added)
+        }
+    }
+}
+
 class GetHomeFeedUseCase(
     private val catalog: CatalogRepository,
     private val profiles: ProfileRepository,
@@ -55,20 +83,44 @@ class GetHomeFeedUseCase(
     private val clock: Clock,
     private val timeZone: TimeZone,
 ) {
+    /** @param entries a new number each time the child comes to Home: only then does the order change. */
+    operator fun invoke(childId: String, entries: Flow<Int> = flowOf(0)): Flow<HomeFeed> = flow {
+        var order: HomeOrder? = null
+        emitAll(feeds(childId, entries) { entry, visible, badgeIds ->
+            HomeOrder.next(order, entry, visible, badgeIds).also { order = it }
+        })
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    operator fun invoke(childId: String): Flow<HomeFeed> =
+    private fun feeds(
+        childId: String,
+        entries: Flow<Int>,
+        nextOrder: (entry: Int, visible: VisibleCatalog, badgeIds: Set<String>) -> HomeOrder,
+    ): Flow<HomeFeed> =
         currentDayFlow(clock, timeZone).flatMapLatest { date ->
             val day = date.rangeIn(timeZone)
             val windowStart = startOfDaysBefore(date, HISTORY_WINDOW_DAYS, timeZone)
             combine(
-                profiles.observeProfile(childId).filterNotNull(),
+                combine(profiles.observeSettings(childId).filterNotNull(), entries, ::Pair),
                 catalog.observeCollections(),
                 catalog.observeVideos(),
                 hidden.observeHiddenIds(childId),
                 // All history: a shelf needs "finished ever", like the Collection screen.
                 history.observeEvents(childId, HISTORY_START, day.end),
-            ) { child, collections, videos, hiddenIds, allEvents ->
-                val visible = VisibleCatalog.of(child, collections, videos, hiddenIds)
+            ) { (settings, entry), collections, videos, hiddenIds, allEvents ->
+                val child = settings.profile
+                val now = clock.now()
+                val badgeIds = settings.known.values.filter { it.showsBadge(now) }.mapTo(HashSet()) { it.collectionId }
+                val allowed = VisibleCatalog.of(child, collections, videos, hiddenIds)
+                val order = nextOrder(entry, allowed, badgeIds).collectionIds
+                // Without the ones held back: they also stay out of today's picks until the next entry.
+                val visible = VisibleCatalog.of(
+                    child.copy(allowedCollectionIds = child.allowedCollectionIds.intersect(order.toSet())),
+                    collections,
+                    videos,
+                    hiddenIds,
+                )
+                val ordered = visible.collections.sortedBy { order.indexOf(it.id) }
                 // Continue watching and "already seen" only look back HISTORY_WINDOW_DAYS.
                 val recent = allEvents.filter { it.startedAt >= windowStart }
                 val continueWatching = continueWatching(visible, recent)
@@ -80,10 +132,11 @@ class GetHomeFeedUseCase(
                 val completedIds = allEvents.filter { it.completed }.mapTo(HashSet()) { it.youtubeId }
                 HomeFeed(
                     child = child,
-                    collections = visible.collections,
+                    collections = ordered,
+                    newCollectionIds = ordered.map { it.id }.filterTo(HashSet()) { it in badgeIds },
                     continueWatching = continueWatching,
                     newToday = newToday,
-                    shelves = visible.collections.mapNotNull { collection ->
+                    shelves = ordered.mapNotNull { collection ->
                         shelf(collection, visible.videosByCollection[collection.id].orEmpty(), completedIds, shownIds)
                     },
                 )

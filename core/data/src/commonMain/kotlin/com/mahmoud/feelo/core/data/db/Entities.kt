@@ -1,9 +1,11 @@
 package com.mahmoud.feelo.core.data.db
 
 import androidx.room3.ColumnInfo
+import androidx.room3.Embedded
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import androidx.room3.Relation
 
 // Plain columns only; JSON and enum mapping happens in Mappers.kt so the schema stays obvious.
 // Instants are epoch milliseconds, dates are ISO strings (2026-11-04).
@@ -19,6 +21,26 @@ data class ChildProfileEntity(
     /** "videos" or "minutes". */
     @ColumnInfo(name = "limit_type") val limitType: String,
     @ColumnInfo(name = "limit_value") val limitValue: Int,
+    /** Added in v6. Off for children from before v6. */
+    @ColumnInfo(name = "auto_add_new_collections", defaultValue = "0") val autoAddNewCollections: Boolean = false,
+    /** Added in v6. On only for children from before v6, until their first new-collections card is answered. */
+    @ColumnInfo(name = "neutral_new_card", defaultValue = "0") val neutralNewCard: Boolean = false,
+)
+
+/** Added in v6. A row = the collection is known to this child's parent. Being switched on stays in child_profiles. */
+@Entity(tableName = "child_collections", primaryKeys = ["child_id", "collection_id"])
+data class ChildCollectionEntity(
+    @ColumnInfo(name = "child_id") val childId: String,
+    @ColumnInfo(name = "collection_id") val collectionId: String,
+    @ColumnInfo(name = "auto_added") val autoAdded: Boolean,
+    @ColumnInfo(name = "new_until") val newUntil: Long?,
+    val opened: Boolean,
+)
+
+/** One child with their known collections, always read in one transaction. */
+data class ChildSettingsRow(
+    @Embedded val profile: ChildProfileEntity,
+    @Relation(parentColumns = ["id"], entityColumns = ["child_id"]) val known: List<ChildCollectionEntity>,
 )
 
 @Entity(

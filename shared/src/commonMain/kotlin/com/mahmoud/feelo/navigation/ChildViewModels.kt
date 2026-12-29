@@ -15,6 +15,8 @@ import com.mahmoud.feelo.core.domain.usecase.GetFavoritesUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetHomeFeedUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetResumePositionUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetUpNextUseCase
+import com.mahmoud.feelo.core.domain.usecase.MarkCollectionOpenedUseCase
+import com.mahmoud.feelo.core.domain.usecase.ObserveNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.ReportVideoUseCase
 import com.mahmoud.feelo.core.domain.usecase.StartWatchUseCase
 import com.mahmoud.feelo.core.domain.usecase.ToggleFavoriteUseCase
@@ -39,7 +41,12 @@ fun rememberHomeViewModel(childId: String): HomeViewModel {
         key = "home/$childId",
         factory = viewModelFactory {
             initializer {
-                HomeViewModel(childId, koin.get<GetHomeFeedUseCase>(), koin.get<GetDailyQuotaUseCase>())
+                HomeViewModel(
+                    childId,
+                    koin.get<GetHomeFeedUseCase>(),
+                    koin.get<GetDailyQuotaUseCase>(),
+                    koin.get<ObserveNewCollectionsUseCase>(),
+                )
             }
         },
     )
@@ -65,7 +72,7 @@ fun rememberCollectionViewModel(childId: String, collectionId: String): Collecti
         key = "collection/$childId/$collectionId",
         factory = viewModelFactory {
             initializer {
-                CollectionViewModel(childId, collectionId, koin.get<GetCollectionUseCase>())
+                CollectionViewModel(childId, collectionId, koin.get<GetCollectionUseCase>(), koin.get<MarkCollectionOpenedUseCase>())
             }
         },
     )

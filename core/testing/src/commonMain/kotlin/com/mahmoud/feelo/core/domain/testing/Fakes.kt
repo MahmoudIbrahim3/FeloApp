@@ -10,14 +10,17 @@ import com.mahmoud.feelo.core.domain.repository.NetworkMonitor
 import com.mahmoud.feelo.core.domain.repository.ProfileRepository
 import com.mahmoud.feelo.core.domain.repository.WatchHistoryRepository
 import com.mahmoud.feelo.core.model.ChildProfile
+import com.mahmoud.feelo.core.model.ChildSettings
 import com.mahmoud.feelo.core.model.Collection
 import com.mahmoud.feelo.core.model.Favorite
 import com.mahmoud.feelo.core.model.HiddenVideo
+import com.mahmoud.feelo.core.model.KnownCollection
 import com.mahmoud.feelo.core.model.VideoReport
 import com.mahmoud.feelo.core.model.Video
 import com.mahmoud.feelo.core.model.WatchEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -47,11 +50,36 @@ class FakeCatalogRepository(
 class FakeProfileRepository(vararg profiles: ChildProfile) : ProfileRepository {
     val profiles = MutableStateFlow(profiles.associateBy { it.id })
 
+    /** Known collections by child id, then collection id. */
+    val known = MutableStateFlow<Map<String, Map<String, KnownCollection>>>(emptyMap())
+
     override fun observeProfiles(): Flow<List<ChildProfile>> = profiles.map { it.values.toList() }
     override fun observeProfile(id: String): Flow<ChildProfile?> = profiles.map { it[id] }.distinctUntilChanged()
     override suspend fun getProfile(id: String): ChildProfile? = profiles.value[id]
-    override suspend fun upsert(profile: ChildProfile) = profiles.update { it + (profile.id to profile) }
-    override suspend fun delete(id: String) = profiles.update { it - id }
+    override fun observeSettings(id: String): Flow<ChildSettings?> =
+        combine(profiles, known) { _, _ -> settings(id) }.distinctUntilChanged()
+
+    override suspend fun upsert(profile: ChildProfile, known: List<KnownCollection>) {
+        if (known.isNotEmpty()) this.known.update { it + (profile.id to known.associateBy { k -> k.collectionId }) }
+        profiles.update { it + (profile.id to profile) }
+    }
+
+    override suspend fun edit(id: String, change: (ChildSettings) -> ChildSettings): ChildSettings? {
+        val after = change(settings(id) ?: return null)
+        // Known first: watchers never see a collection switched on before it is known.
+        known.update { it + (id to after.known) }
+        profiles.update { it + (id to after.profile) }
+        return after
+    }
+
+    override suspend fun delete(id: String) {
+        profiles.update { it - id }
+        known.update { it - id }
+    }
+
+    /** The current state of one child, for assertions. */
+    fun settings(id: String): ChildSettings? =
+        profiles.value[id]?.let { ChildSettings(it, known.value[id].orEmpty()) }
 }
 
 class FakeWatchHistoryRepository(events: List<WatchEvent> = emptyList()) : WatchHistoryRepository {

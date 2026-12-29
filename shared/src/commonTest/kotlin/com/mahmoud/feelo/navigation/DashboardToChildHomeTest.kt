@@ -12,14 +12,17 @@ import com.mahmoud.feelo.core.domain.testing.TestClock
 import com.mahmoud.feelo.core.domain.testing.child
 import com.mahmoud.feelo.core.domain.testing.kuwait
 import com.mahmoud.feelo.core.domain.testing.runViewModelTest
+import com.mahmoud.feelo.core.domain.usecase.AnswerNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
 import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetHomeFeedUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
+import com.mahmoud.feelo.core.domain.usecase.ObserveNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
+import com.mahmoud.feelo.core.domain.usecase.SetAutoAddUseCase
 import com.mahmoud.feelo.core.domain.usecase.UpdateChildSettingsUseCase
 import com.mahmoud.feelo.core.model.DailyLimit
 import com.mahmoud.feelo.feature.child.home.HomeUiState
@@ -44,7 +47,9 @@ class DashboardToChildHomeTest {
         val quota = GetDailyQuotaUseCase(profiles, history, clock, KUWAIT)
         val billing = FakeBillingRepository()
 
-        val home = HomeViewModel(CHILD, GetHomeFeedUseCase(catalog, profiles, history, FakeHiddenVideosRepository(), clock, KUWAIT), quota)
+        val hidden = FakeHiddenVideosRepository()
+        val observeNew = ObserveNewCollectionsUseCase(catalog, profiles, hidden, clock)
+        val home = HomeViewModel(CHILD, GetHomeFeedUseCase(catalog, profiles, history, hidden, clock, KUWAIT), quota, observeNew)
         val dashboard = DashboardViewModel(
             profiles,
             settings,
@@ -56,6 +61,9 @@ class DashboardToChildHomeTest {
             ObserveAccessUseCase(billing, profiles),
             ConnectBillingUseCase(billing, settings, clock),
             CountCollectionVideosUseCase(catalog),
+            observeNew,
+            AnswerNewCollectionsUseCase(catalog, profiles, hidden, clock),
+            SetAutoAddUseCase(catalog, profiles, hidden, clock),
         )
         runCurrent()
         fun homeContent() = assertIs<HomeUiState.Content>(home.state.value)

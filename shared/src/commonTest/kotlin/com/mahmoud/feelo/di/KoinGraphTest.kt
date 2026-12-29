@@ -22,6 +22,9 @@ import com.mahmoud.feelo.core.domain.repository.SettingsRepository
 import com.mahmoud.feelo.core.domain.repository.VideoReporter
 import com.mahmoud.feelo.core.domain.repository.WatchHistoryRepository
 import com.mahmoud.feelo.core.domain.usecase.AddChildUseCase
+import com.mahmoud.feelo.core.domain.usecase.AnswerNewCollectionsUseCase
+import com.mahmoud.feelo.core.domain.usecase.ApplyNewCollectionsUseCase
+import com.mahmoud.feelo.core.domain.usecase.ChangeAgeBandUseCase
 import com.mahmoud.feelo.core.domain.usecase.CompleteOnboardingUseCase
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionUseCase
@@ -33,10 +36,13 @@ import com.mahmoud.feelo.core.domain.usecase.GetResumePositionUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetUpNextUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetWeeklyActivityUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
+import com.mahmoud.feelo.core.domain.usecase.MarkCollectionOpenedUseCase
+import com.mahmoud.feelo.core.domain.usecase.ObserveNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.HideVideoUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
 import com.mahmoud.feelo.core.domain.usecase.ReportVideoUseCase
+import com.mahmoud.feelo.core.domain.usecase.SetAutoAddUseCase
 import com.mahmoud.feelo.core.domain.usecase.StartWatchUseCase
 import com.mahmoud.feelo.core.domain.usecase.PruneImageCacheUseCase
 import com.mahmoud.feelo.core.domain.usecase.SyncCatalogUseCase
@@ -125,6 +131,13 @@ class KoinGraphTest {
             // Phase 8 (parent consent, entitlement cache).
             koin.get<ConnectBillingUseCase>(),
             koin.get<EntitlementCache>(),
+            // New collections for existing children.
+            koin.get<ApplyNewCollectionsUseCase>(),
+            koin.get<ObserveNewCollectionsUseCase>(),
+            koin.get<AnswerNewCollectionsUseCase>(),
+            koin.get<SetAutoAddUseCase>(),
+            koin.get<ChangeAgeBandUseCase>(),
+            koin.get<MarkCollectionOpenedUseCase>(),
         ).forEach { assertTrue(it !is Unit) }
     }
 

@@ -59,6 +59,8 @@ data class OnboardingUiState(
     val ageBand: AgeBand? = null,
     val collections: List<CollectionOption> = emptyList(),
     val limit: DailyLimit = DailyLimitOptions.defaultLimit,
+    /** New collections for the child's age are switched on by themselves later. */
+    val autoAddNewCollections: Boolean = true,
     /** First run: the parent agreed on the consent step. Saved with everything else at Finish. */
     val consentAgreed: Boolean = false,
     val saving: Boolean = false,
@@ -104,6 +106,7 @@ sealed interface OnboardingEvent {
     data class AgePicked(val band: AgeBand) : OnboardingEvent
     data object ChildNext : OnboardingEvent
     data class CollectionToggled(val collectionId: String, val on: Boolean) : OnboardingEvent
+    data class AutoAddChanged(val on: Boolean) : OnboardingEvent
     data class LimitChanged(val limit: DailyLimit) : OnboardingEvent
 
     /** Collections step with no collections: "جرّب تاني" fetches the catalog again. */
@@ -187,6 +190,7 @@ class OnboardingViewModel(
                 effectChannel.trySend(OnboardingEffect.OpenCollections)
             }
             is OnboardingEvent.CollectionToggled -> toggle(event.collectionId, event.on)
+            is OnboardingEvent.AutoAddChanged -> form.update { it.copy(autoAddNewCollections = event.on) }
             is OnboardingEvent.LimitChanged -> form.update { it.copy(limit = event.limit) }
             OnboardingEvent.RetryCatalog -> refreshCatalog()
             OnboardingEvent.FinishClicked -> finish()
@@ -233,6 +237,8 @@ class OnboardingViewModel(
             ageBand = band,
             allowedCollectionIds = s.collections.filter { it.selected }.map { it.collection.id }.toSet(),
             dailyLimit = s.limit,
+            shownCollectionIds = s.collections.map { it.collection.id }.toSet(),
+            autoAddNewCollections = s.autoAddNewCollections,
         )
         form.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {

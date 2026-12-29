@@ -2,11 +2,13 @@ package com.mahmoud.feelo.core.data.db
 
 import com.mahmoud.feelo.core.model.AgeBand
 import com.mahmoud.feelo.core.model.ChildProfile
+import com.mahmoud.feelo.core.model.ChildSettings
 import com.mahmoud.feelo.core.model.Collection
 import com.mahmoud.feelo.core.model.CoverStyle
 import com.mahmoud.feelo.core.model.DailyLimit
 import com.mahmoud.feelo.core.model.Favorite
 import com.mahmoud.feelo.core.model.HiddenVideo
+import com.mahmoud.feelo.core.model.KnownCollection
 import com.mahmoud.feelo.core.model.Video
 import com.mahmoud.feelo.core.model.WatchEvent
 import kotlinx.serialization.builtins.ListSerializer
@@ -38,6 +40,8 @@ internal fun ChildProfile.toEntity() = ChildProfileEntity(
         is DailyLimit.Videos -> limit.count
         is DailyLimit.Minutes -> limit.minutes
     },
+    autoAddNewCollections = autoAddNewCollections,
+    neutralNewCard = neutralNewCard,
 )
 
 internal fun ChildProfileEntity.toModel() = ChildProfile(
@@ -50,6 +54,28 @@ internal fun ChildProfileEntity.toModel() = ChildProfile(
         LIMIT_MINUTES -> DailyLimit.Minutes(limitValue)
         else -> DailyLimit.Videos(limitValue)
     },
+    autoAddNewCollections = autoAddNewCollections,
+    neutralNewCard = neutralNewCard,
+)
+
+internal fun KnownCollection.toEntity(childId: String) = ChildCollectionEntity(
+    childId = childId,
+    collectionId = collectionId,
+    autoAdded = autoAdded,
+    newUntil = newUntil?.toEpochMilliseconds(),
+    opened = opened,
+)
+
+internal fun ChildCollectionEntity.toModel() = KnownCollection(
+    collectionId = collectionId,
+    autoAdded = autoAdded,
+    newUntil = newUntil?.let(Instant::fromEpochMilliseconds),
+    opened = opened,
+)
+
+internal fun ChildSettingsRow.toModel() = ChildSettings(
+    profile = profile.toModel(),
+    known = known.associate { it.collectionId to it.toModel() },
 )
 
 internal fun WatchEvent.toEntity() = WatchEventEntity(

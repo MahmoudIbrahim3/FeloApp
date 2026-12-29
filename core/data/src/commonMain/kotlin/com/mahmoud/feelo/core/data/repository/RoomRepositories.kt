@@ -1,6 +1,8 @@
 package com.mahmoud.feelo.core.data.repository
 
+import androidx.room3.withWriteTransaction
 import com.mahmoud.feelo.core.data.db.FavoritesDao
+import com.mahmoud.feelo.core.data.db.FeeloDatabase
 import com.mahmoud.feelo.core.data.db.HiddenVideosDao
 import com.mahmoud.feelo.core.data.db.ProfileDao
 import com.mahmoud.feelo.core.data.db.WatchHistoryDao
@@ -11,8 +13,10 @@ import com.mahmoud.feelo.core.domain.repository.HiddenVideosRepository
 import com.mahmoud.feelo.core.domain.repository.ProfileRepository
 import com.mahmoud.feelo.core.domain.repository.WatchHistoryRepository
 import com.mahmoud.feelo.core.model.ChildProfile
+import com.mahmoud.feelo.core.model.ChildSettings
 import com.mahmoud.feelo.core.model.Favorite
 import com.mahmoud.feelo.core.model.HiddenVideo
+import com.mahmoud.feelo.core.model.KnownCollection
 import com.mahmoud.feelo.core.model.WatchEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -20,7 +24,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-internal class RoomProfileRepository(private val dao: ProfileDao) : ProfileRepository {
+internal class RoomProfileRepository(private val db: FeeloDatabase) : ProfileRepository {
+    private val dao: ProfileDao = db.profileDao()
+
     override fun observeProfiles(): Flow<List<ChildProfile>> = dao.observeAll().map { rows -> rows.map { it.toModel() } }
 
     override fun observeProfile(id: String): Flow<ChildProfile?> =
@@ -28,7 +34,26 @@ internal class RoomProfileRepository(private val dao: ProfileDao) : ProfileRepos
 
     override suspend fun getProfile(id: String): ChildProfile? = dao.get(id)?.toModel()
 
-    override suspend fun upsert(profile: ChildProfile) = dao.upsert(profile.toEntity())
+    override fun observeSettings(id: String): Flow<ChildSettings?> =
+        dao.observeSettings(id).map { it?.toModel() }.distinctUntilChanged()
+
+    override suspend fun upsert(profile: ChildProfile, known: List<KnownCollection>) {
+        db.withWriteTransaction<Unit> {
+            dao.upsert(profile.toEntity())
+            dao.upsertKnown(known.map { it.toEntity(profile.id) })
+        }
+    }
+
+    /** One write transaction around read, change and save, so two edits never overwrite each other. */
+    override suspend fun edit(id: String, change: (ChildSettings) -> ChildSettings): ChildSettings? =
+        db.withWriteTransaction<ChildSettings?> {
+            val before = dao.getSettings(id)?.toModel() ?: return@withWriteTransaction null
+            val after = change(before)
+            if (after.profile != before.profile) dao.upsert(after.profile.toEntity())
+            val changed = after.known.values.filter { it != before.known[it.collectionId] }
+            if (changed.isNotEmpty()) dao.upsertKnown(changed.map { it.toEntity(id) })
+            after
+        }
 
     override suspend fun delete(id: String) = dao.deleteWithData(id)
 }

@@ -5,6 +5,9 @@ import com.mahmoud.feelo.core.domain.parent.ParentSession
 import com.mahmoud.feelo.core.domain.parent.ResetPinUseCase
 import com.mahmoud.feelo.core.domain.parent.UnlockWithPinUseCase
 import com.mahmoud.feelo.core.domain.usecase.AddChildUseCase
+import com.mahmoud.feelo.core.domain.usecase.AnswerNewCollectionsUseCase
+import com.mahmoud.feelo.core.domain.usecase.ApplyNewCollectionsUseCase
+import com.mahmoud.feelo.core.domain.usecase.ChangeAgeBandUseCase
 import com.mahmoud.feelo.core.domain.usecase.CompleteOnboardingUseCase
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
 import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
@@ -18,9 +21,12 @@ import com.mahmoud.feelo.core.domain.usecase.GetUpNextUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetWeeklyActivityUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.HideVideoUseCase
+import com.mahmoud.feelo.core.domain.usecase.MarkCollectionOpenedUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
+import com.mahmoud.feelo.core.domain.usecase.ObserveNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
 import com.mahmoud.feelo.core.domain.usecase.ReportVideoUseCase
+import com.mahmoud.feelo.core.domain.usecase.SetAutoAddUseCase
 import com.mahmoud.feelo.core.domain.usecase.StartWatchUseCase
 import com.mahmoud.feelo.core.domain.usecase.PruneImageCacheUseCase
 import com.mahmoud.feelo.core.domain.usecase.SyncCatalogUseCase
@@ -58,6 +64,12 @@ val domainModule: Module = module {
     factoryOf(::GetResumePositionUseCase)
     factoryOf(::ReportVideoUseCase)
     factoryOf(::SyncCatalogUseCase)
+    factoryOf(::ApplyNewCollectionsUseCase)
+    factoryOf(::ObserveNewCollectionsUseCase)
+    factoryOf(::AnswerNewCollectionsUseCase)
+    factoryOf(::SetAutoAddUseCase)
+    factoryOf(::ChangeAgeBandUseCase)
+    factoryOf(::MarkCollectionOpenedUseCase)
     factoryOf(::PruneImageCacheUseCase)
 
     // Onboarding and parent mode

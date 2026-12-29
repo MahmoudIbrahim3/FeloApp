@@ -19,8 +19,19 @@ abstract class ProfileDao {
     @Query("SELECT * FROM child_profiles WHERE id = :id")
     abstract suspend fun get(id: String): ChildProfileEntity?
 
+    @Transaction
+    @Query("SELECT * FROM child_profiles WHERE id = :id")
+    abstract fun observeSettings(id: String): Flow<ChildSettingsRow?>
+
+    @Transaction
+    @Query("SELECT * FROM child_profiles WHERE id = :id")
+    abstract suspend fun getSettings(id: String): ChildSettingsRow?
+
     @Upsert
     abstract suspend fun upsert(profile: ChildProfileEntity)
+
+    @Upsert
+    abstract suspend fun upsertKnown(collections: List<ChildCollectionEntity>)
 
     @Query("DELETE FROM child_profiles WHERE id = :id")
     protected abstract suspend fun deleteProfile(id: String)
@@ -37,6 +48,9 @@ abstract class ProfileDao {
     @Query("DELETE FROM extra_grants WHERE child_id = :childId")
     protected abstract suspend fun deleteGrants(childId: String)
 
+    @Query("DELETE FROM child_collections WHERE child_id = :childId")
+    protected abstract suspend fun deleteKnown(childId: String)
+
     /** Removes the profile and everything recorded for that child. */
     @Transaction
     open suspend fun deleteWithData(id: String) {
@@ -44,6 +58,7 @@ abstract class ProfileDao {
         deleteFavorites(id)
         deleteHidden(id)
         deleteGrants(id)
+        deleteKnown(id)
         deleteProfile(id)
     }
 }

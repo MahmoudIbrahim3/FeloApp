@@ -3,6 +3,8 @@
     <!-- Home -->
     <string name="child_greeting">أهلاً يا %1$s!</string>
     <string name="child_home_lock_description">للأهل</string>
+    <!-- Same button while new collections wait for the parent (a small dot is on it). -->
+    <string name="child_home_lock_description_news">للأهل، في مجموعات جديدة</string>
     <string name="child_home_new_today">جديد النهارده</string>
     <!-- After the title on a Home video card: "تجربة البركان · علوم مبسطة". -->
     <string name="child_home_card_collection">· %1$s</string>

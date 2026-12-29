@@ -64,6 +64,7 @@ import com.mahmoud.feelo.feature.child.common.ChildAvatar
 import com.mahmoud.feelo.feature.child.common.ChildTab
 import com.mahmoud.feelo.feature.child.common.ChildTabsScaffold
 import com.mahmoud.feelo.feature.child.common.WideVideoCard
+import com.mahmoud.feelo.feature.child.common.lockDescription
 import com.mahmoud.feelo.feature.child.resources.Res
 import com.mahmoud.feelo.feature.child.resources.child_greeting
 import com.mahmoud.feelo.feature.child.resources.child_home_card_collection
@@ -72,7 +73,6 @@ import com.mahmoud.feelo.feature.child.resources.child_home_card_description_no_
 import com.mahmoud.feelo.feature.child.resources.child_home_continue_label
 import com.mahmoud.feelo.feature.child.resources.child_home_empty_message
 import com.mahmoud.feelo.feature.child.resources.child_home_empty_title
-import com.mahmoud.feelo.feature.child.resources.child_home_lock_description
 import com.mahmoud.feelo.feature.child.resources.child_home_new_today
 import com.mahmoud.feelo.feature.child.resources.child_home_play
 import com.mahmoud.feelo.feature.child.resources.child_loading
@@ -99,6 +99,7 @@ fun HomeRoute(
         selected = ChildTab.Home,
         onSelectTab = onSelectTab,
         onLock = { viewModel.onEvent(HomeEvent.LockClicked) },
+        parentHasNews = content?.parentHasNews == true,
         railHeader = {
             content?.let { ChildAvatar(it.childName, it.avatarColor, size = 48.dp) }
         },
@@ -188,6 +189,7 @@ fun HomeContent(
                         size = HomeCoverSize,
                         tileShape = FeeloTheme.shapes.iconButton,
                         titleStyle = FeeloTheme.typography.labelLarge.copy(fontSize = 15.sp, lineHeight = 22.sp),
+                        isNew = collection.id in state.newCollectionIds,
                     )
                 }
             }
@@ -295,7 +297,8 @@ private fun HomeHeader(
             Spacer(Modifier.width(FeeloTheme.spacing.sm))
             IconButtonLarge(
                 icon = FeeloIcons.Lock,
-                contentDescription = stringResource(Res.string.child_home_lock_description),
+                contentDescription = lockDescription(state.parentHasNews),
+                showDot = state.parentHasNews,
                 onClick = { onEvent(HomeEvent.LockClicked) },
                 tone = IconButtonTone.Surface,
                 // Round and the avatar's size, so both ends of the header match.

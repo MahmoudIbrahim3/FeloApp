@@ -3,6 +3,7 @@ package com.mahmoud.feelo.core.domain.usecase
 import com.mahmoud.feelo.core.domain.testing.CHILD
 import com.mahmoud.feelo.core.domain.testing.FakeCatalogRepository
 import com.mahmoud.feelo.core.domain.testing.FakeFavoritesRepository
+import com.mahmoud.feelo.core.domain.testing.FakeProfileRepository
 import com.mahmoud.feelo.core.domain.testing.FakeVideoReporter
 import com.mahmoud.feelo.core.domain.testing.FakeHiddenVideosRepository
 import com.mahmoud.feelo.core.domain.testing.FakeWatchHistoryRepository
@@ -28,6 +29,12 @@ class ChildActionsUseCasesTest {
 
     private val now = kuwait(2026, 11, 4, 17, 0)
     private val clock = FixedClock(now)
+
+    private fun sync(catalog: FakeCatalogRepository) = SyncCatalogUseCase(
+        catalog,
+        clock,
+        ApplyNewCollectionsUseCase(catalog, FakeProfileRepository(), FakeHiddenVideosRepository(), clock),
+    )
 
     @Test
     fun grantExtraVideos_addsToTodayOfThatChild() = runTest {
@@ -86,7 +93,7 @@ class ChildActionsUseCasesTest {
     @Test
     fun syncCatalog_runsEveryTime_withoutAMaxAge() = runTest {
         val catalog = FakeCatalogRepository().apply { lastRefreshed = now - 1.hours }
-        val sync = SyncCatalogUseCase(catalog, clock)
+        val sync = sync(catalog)
 
         assertEquals(CatalogSync.Synced, sync())
         assertEquals(CatalogSync.Synced, sync())
@@ -102,7 +109,7 @@ class ChildActionsUseCasesTest {
             refreshError = IllegalStateException("offline")
         }
 
-        assertIs<CatalogSync.Failed>(SyncCatalogUseCase(catalog, clock)())
+        assertIs<CatalogSync.Failed>(sync(catalog)())
         assertEquals(old, catalog.lastRefreshed)
     }
 }

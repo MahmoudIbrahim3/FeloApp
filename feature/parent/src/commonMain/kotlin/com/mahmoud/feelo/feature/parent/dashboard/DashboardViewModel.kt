@@ -4,13 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mahmoud.feelo.core.domain.repository.ProfileRepository
 import com.mahmoud.feelo.core.domain.repository.SettingsRepository
+import com.mahmoud.feelo.core.domain.usecase.AnswerNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.ConnectBillingUseCase
 import com.mahmoud.feelo.core.domain.usecase.CountCollectionVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetDailyQuotaUseCase
 import com.mahmoud.feelo.core.domain.usecase.GrantExtraVideosUseCase
 import com.mahmoud.feelo.core.domain.usecase.ObserveAccessUseCase
+import com.mahmoud.feelo.core.domain.usecase.ObserveNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.RemoveVideoTodayUseCase
+import com.mahmoud.feelo.core.domain.usecase.SetAutoAddUseCase
 import com.mahmoud.feelo.core.domain.usecase.UpdateChildSettingsUseCase
 import com.mahmoud.feelo.core.model.ChildProfile
 import com.mahmoud.feelo.core.model.Collection
@@ -28,9 +31,29 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** One collection switch. Every collection is free. */
-/** One row of "المجموعات المسموحة": [videoCount] videos for the child's age band. */
-data class CollectionToggle(val collection: Collection, val allowed: Boolean, val videoCount: Int = 0)
+/** Why a collection row stands out. */
+enum class CollectionLabel {
+    /** "جديد": new for this child and waiting for the parent. */
+    New,
+
+    /** "اتضافت تلقائيًا": switched on by auto-add in the last 7 days. */
+    AutoAdded,
+}
+
+/** One row of "المجموعات المسموحة": [videoCount] videos for the child's age band. Every collection is free. */
+data class CollectionToggle(
+    val collection: Collection,
+    val allowed: Boolean,
+    val videoCount: Int = 0,
+    val label: CollectionLabel? = null,
+)
+
+/** The card about collections waiting for the parent. */
+data class NewCollectionsCard(
+    val collections: List<Collection>,
+    /** Some may be old ones this parent switched off before we tracked it: don't call them new. */
+    val neutral: Boolean,
+)
 
 /** What the "+" after the child chips does. */
 enum class AddChildAction {
@@ -60,6 +83,8 @@ sealed interface DashboardUiState {
         val lockedChildIds: Set<String> = emptySet(),
         val addChild: AddChildAction = AddChildAction.Add,
         val isSubscribed: Boolean = false,
+        /** Null when nothing is waiting, or when auto-add is on. */
+        val newCollections: NewCollectionsCard? = null,
     ) : DashboardUiState
 }
 
@@ -68,6 +93,18 @@ sealed interface DashboardEvent {
     data object AddChildClicked : DashboardEvent
     data class LimitChanged(val limit: DailyLimit) : DashboardEvent
     data class CollectionToggled(val collectionId: String, val allowed: Boolean) : DashboardEvent
+
+    /** "ضيف المجموعات الجديدة تلقائيًا". */
+    data class AutoAddChanged(val on: Boolean) : DashboardEvent
+
+    /** New-collections card: "ضيفهم". */
+    data object AddNewClicked : DashboardEvent
+
+    /** New-collections card: "ضيف الجديد دايمًا". */
+    data object AlwaysAddNewClicked : DashboardEvent
+
+    /** New-collections card: "مش دلوقتي". */
+    data object NotNowClicked : DashboardEvent
 
     /** +1 / +3 for today only. */
     data class GrantExtra(val videos: Int) : DashboardEvent
@@ -109,6 +146,9 @@ class DashboardViewModel(
     private val observeAccess: ObserveAccessUseCase,
     connectBilling: ConnectBillingUseCase,
     private val countVideos: CountCollectionVideosUseCase,
+    private val observeNewCollections: ObserveNewCollectionsUseCase,
+    private val answerNewCollections: AnswerNewCollectionsUseCase,
+    private val setAutoAdd: SetAutoAddUseCase,
 ) : ViewModel() {
 
     init {
@@ -135,13 +175,24 @@ class DashboardViewModel(
                     getQuota(selected.id),
                     getCollectionsForAge(selected.ageBand),
                     countVideos(selected.ageBand),
-                ) { quota, collections, counts ->
+                    observeNewCollections(selected.id),
+                ) { quota, collections, counts, new ->
+                    val waitingIds = new.waiting.mapTo(HashSet()) { it.id }
                     DashboardUiState.Content(
                         children = children,
                         selected = selected,
                         quota = quota,
                         collections = collections.map {
-                            CollectionToggle(it, allowed = it.id in selected.allowedCollectionIds, videoCount = counts[it.id] ?: 0)
+                            CollectionToggle(
+                                collection = it,
+                                allowed = it.id in selected.allowedCollectionIds,
+                                videoCount = counts[it.id] ?: 0,
+                                label = when (it.id) {
+                                    in waitingIds -> CollectionLabel.New
+                                    in new.autoAddedIds -> CollectionLabel.AutoAdded
+                                    else -> null
+                                },
+                            )
                         },
                         lockedChildIds = children.mapNotNullTo(HashSet()) { c -> c.id.takeIf(access::isChildLocked) },
                         addChild = when {
@@ -150,6 +201,7 @@ class DashboardViewModel(
                             else -> AddChildAction.Hidden
                         },
                         isSubscribed = access.isFull,
+                        newCollections = new.waiting.takeIf { it.isNotEmpty() }?.let { NewCollectionsCard(it, new.neutral) },
                     )
                 }
             }
@@ -182,6 +234,12 @@ class DashboardViewModel(
             is DashboardEvent.CollectionToggled -> content?.let { c ->
                 viewModelScope.launch { updateChild.setCollectionAllowed(c.selected.id, event.collectionId, event.allowed) }
             }
+            is DashboardEvent.AutoAddChanged -> content?.let { c ->
+                viewModelScope.launch { setAutoAdd(c.selected.id, event.on) }
+            }
+            DashboardEvent.AddNewClicked -> answerCard(content) { childId, ids -> answerNewCollections.add(childId, ids) }
+            DashboardEvent.AlwaysAddNewClicked -> answerCard(content) { childId, ids -> answerNewCollections.addAlways(childId, ids) }
+            DashboardEvent.NotNowClicked -> answerCard(content) { childId, ids -> answerNewCollections.notNow(childId, ids) }
             is DashboardEvent.GrantExtra -> content?.let { c ->
                 viewModelScope.launch { grantExtras(c.selected.id, event.videos) }
             }
@@ -193,5 +251,11 @@ class DashboardViewModel(
             DashboardEvent.AboutClicked -> effectChannel.trySend(DashboardEffect.OpenAbout)
             DashboardEvent.LockClicked -> effectChannel.trySend(DashboardEffect.Lock)
         }
+    }
+
+    /** Answers for exactly the collections the parent saw on the card, for the child it was about. */
+    private fun answerCard(content: DashboardUiState.Content?, answer: suspend (childId: String, ids: List<String>) -> Unit) {
+        val card = content?.newCollections ?: return
+        viewModelScope.launch { answer(content.selected.id, card.collections.map { it.id }) }
     }
 }

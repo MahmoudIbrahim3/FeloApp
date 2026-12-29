@@ -17,6 +17,11 @@
     <string name="ds_age_years">%1$s–%2$s سنين</string>
     <string name="ds_age_years_ten_plus">%1$s–%2$s سنة</string>
     <string name="ds_avatar_color">لون %1$s</string>
+    <!-- Badge on a newly added collection -->
+    <string name="ds_new">جديد</string>
+    <!-- Auto-add setting (onboarding and dashboard) -->
+    <string name="ds_auto_add_title">ضيف المجموعات الجديدة تلقائيًا</string>
+    <string name="ds_auto_add_body">المناسبة لسن طفلك بس، وتقدر تقفل أي مجموعة في أي وقت.</string>
 
     <!-- Sample content used only by component showcases / previews -->
     <string name="showcase_next">التالي</string>

@@ -3,18 +3,23 @@ package com.mahmoud.feelo.feature.onboarding
 import app.cash.turbine.test
 import com.mahmoud.feelo.core.domain.testing.FakeBillingRepository
 import com.mahmoud.feelo.core.domain.testing.FakeCatalogRepository
+import com.mahmoud.feelo.core.domain.testing.FakeHiddenVideosRepository
 import com.mahmoud.feelo.core.domain.testing.FakeProfileRepository
 import com.mahmoud.feelo.core.domain.testing.FakeSettingsRepository
 import com.mahmoud.feelo.core.domain.testing.FixedClock
 import com.mahmoud.feelo.core.domain.testing.SequentialIdGenerator
 import com.mahmoud.feelo.core.domain.testing.collection
 import com.mahmoud.feelo.core.domain.testing.runViewModelTest
+import com.mahmoud.feelo.core.domain.testing.video
 import com.mahmoud.feelo.core.domain.usecase.AddChildUseCase
+import com.mahmoud.feelo.core.domain.usecase.ApplyNewCollectionsUseCase
 import com.mahmoud.feelo.core.domain.usecase.CompleteOnboardingUseCase
 import com.mahmoud.feelo.core.domain.usecase.GetCollectionsForAgeUseCase
 import com.mahmoud.feelo.core.domain.usecase.SyncCatalogUseCase
 import com.mahmoud.feelo.core.model.AgeBand
+import com.mahmoud.feelo.core.model.ChildSettings
 import com.mahmoud.feelo.core.model.DailyLimit
+import com.mahmoud.feelo.core.model.KnownCollection
 import com.mahmoud.feelo.core.model.LegalLinks
 import kotlin.test.Test
 import kotlin.time.Instant
@@ -43,6 +48,13 @@ class OnboardingViewModelTest {
     private val billing = FakeBillingRepository()
     private val addChild = AddChildUseCase(profiles, settings, SequentialIdGenerator("kid-"), billing)
 
+    private val clock = FixedClock(Instant.parse("2026-12-11T10:00:00Z"))
+    private val syncCatalog = SyncCatalogUseCase(
+        catalog,
+        clock,
+        ApplyNewCollectionsUseCase(catalog, profiles, FakeHiddenVideosRepository(), clock),
+    )
+
     private val links = LegalLinks(terms = "https://example.com/terms", privacy = "https://example.com/privacy", supportEmail = "help@example.com")
 
     private fun TestScope.viewModel(mode: OnboardingMode = OnboardingMode.FirstRun) = OnboardingViewModel(
@@ -50,7 +62,7 @@ class OnboardingViewModelTest {
         GetCollectionsForAgeUseCase(catalog),
         CompleteOnboardingUseCase(settings, addChild),
         addChild,
-        SyncCatalogUseCase(catalog, FixedClock(Instant.parse("2026-12-11T10:00:00Z"))),
+        syncCatalog,
         links,
     ).also { runCurrent() }
 
@@ -289,5 +301,48 @@ class OnboardingViewModelTest {
         }
         assertTrue(settings.verifyPin("1111"))
         assertFalse(settings.onboardingDone.first())
+    }
+
+    @Test
+    fun everyShownCollectionIsKnownAfterFinish_andAutoAddIsOn() = runViewModelTest {
+        val vm = viewModel(OnboardingMode.AddChild)
+        assertTrue(vm.state.value.autoAddNewCollections)
+        vm.onEvent(OnboardingEvent.NicknameChanged("مريم"))
+        vm.onEvent(OnboardingEvent.AgePicked(AgeBand.A6_8))
+        runCurrent()
+        vm.onEvent(OnboardingEvent.CollectionToggled("stories", on = false))
+        runCurrent()
+
+        val saved = finish(vm)
+        assertTrue(saved.profile.autoAddNewCollections)
+        assertEquals(setOf("letters", "numbers"), saved.profile.allowedCollectionIds)
+        // Also the one that was switched off; none has a badge.
+        assertEquals(listOf("letters", "numbers", "stories").associateWith { KnownCollection(it) }, saved.known)
+
+        // So a later sync does not switch it back on, though there is something to watch in it.
+        catalog.videos.value = listOf(video("S1", "stories", 1))
+        syncCatalog()
+        assertEquals(saved, profiles.settings(saved.profile.id))
+    }
+
+    @Test
+    fun autoAddSwitchedOffInTheStepIsSaved() = runViewModelTest {
+        val vm = viewModel(OnboardingMode.AddChild)
+        vm.onEvent(OnboardingEvent.NicknameChanged("مريم"))
+        vm.onEvent(OnboardingEvent.AgePicked(AgeBand.A6_8))
+        vm.onEvent(OnboardingEvent.AutoAddChanged(on = false))
+        runCurrent()
+        assertFalse(vm.state.value.autoAddNewCollections)
+
+        assertFalse(finish(vm).profile.autoAddNewCollections)
+    }
+
+    private suspend fun finish(vm: OnboardingViewModel): ChildSettings {
+        var childId = ""
+        vm.effects.test {
+            vm.onEvent(OnboardingEvent.FinishClicked)
+            childId = (awaitItem() as OnboardingEffect.Finished).childId
+        }
+        return assertNotNull(profiles.settings(childId))
     }
 }

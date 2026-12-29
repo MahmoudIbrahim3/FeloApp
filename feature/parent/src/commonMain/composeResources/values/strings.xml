@@ -116,6 +116,18 @@
     <string name="dash_collection_row">%1$s، %2$s، %3$s</string>
     <string name="dash_collection_on">مفعّلة</string>
     <string name="dash_collection_off">مقفولة</string>
+    <!-- Labels on a collection row, and the row for screen readers with its label at the end. -->
+    <string name="dash_collection_new">جديد</string>
+    <string name="dash_collection_auto_added">اتضافت تلقائيًا</string>
+    <string name="dash_collection_row_labeled">%1$s، %2$s</string>
+    <!-- New-collections card. %1$s = the child's nickname. Neutral: some may be old ones the parent switched off. -->
+    <string name="dash_new_title">في مجموعات جديدة لسن %1$s</string>
+    <string name="dash_new_title_neutral">في مجموعات تانية مناسبة لسن %1$s</string>
+    <!-- Between collection names; the code adds the space after it. -->
+    <string name="dash_new_separator">،</string>
+    <string name="dash_new_add">ضيفهم</string>
+    <string name="dash_new_always">ضيف الجديد دايمًا</string>
+    <string name="dash_new_not_now">مش دلوقتي</string>
     <string name="dash_activity">سجل المشاهدة</string>
     <string name="dash_subscription">الاشتراك</string>
     <string name="dash_subscribed">إنت مشترك</string>
