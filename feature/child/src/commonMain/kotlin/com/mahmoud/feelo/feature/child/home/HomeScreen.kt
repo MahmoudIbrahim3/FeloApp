@@ -187,7 +187,7 @@ fun HomeContent(
                         onClick = { onEvent(HomeEvent.CollectionClicked(collection.id)) },
                         size = HomeCoverSize,
                         tileShape = FeeloTheme.shapes.iconButton,
-                        titleStyle = FeeloTheme.typography.labelLarge.copy(fontSize = 15.sp),
+                        titleStyle = FeeloTheme.typography.labelLarge.copy(fontSize = 15.sp, lineHeight = 22.sp),
                     )
                 }
             }

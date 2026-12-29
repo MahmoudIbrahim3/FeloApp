@@ -9,15 +9,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
@@ -32,6 +35,7 @@ import com.mahmoud.feelo.core.designsystem.preview.FeeloPreview
 import com.mahmoud.feelo.core.designsystem.preview.ShowcaseColumn
 import com.mahmoud.feelo.core.designsystem.resources.Res
 import com.mahmoud.feelo.core.designsystem.resources.showcase_glyph_letters
+import com.mahmoud.feelo.core.designsystem.resources.showcase_glyph_long
 import com.mahmoud.feelo.core.designsystem.resources.showcase_letters
 import com.mahmoud.feelo.core.designsystem.resources.showcase_manners
 import com.mahmoud.feelo.core.designsystem.resources.showcase_numbers
@@ -49,7 +53,8 @@ import org.jetbrains.compose.resources.stringResource
  * Collection cover: unified color tile with a glyph or an icon — never a thumbnail.
  * The tile is [size] square (84dp default, ≥ 56dp child touch target) with the title under it.
  * The whole cover is exactly [size] wide, so a row of covers is evenly spaced whatever the
- * titles; a title longer than the tile ends with "…".
+ * titles. A title takes up to two lines, then ends with "…"; the room for both lines is always kept,
+ * so the row's height does not change while it scrolls.
  */
 @Composable
 fun CollectionCover(
@@ -77,7 +82,8 @@ fun CollectionCover(
                 style = titleStyle,
                 color = FeeloTheme.colors.ink,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                minLines = 2,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -85,7 +91,10 @@ fun CollectionCover(
     }
 }
 
-/** The colored tile alone (also used by the Collection header). */
+/**
+ * The colored tile alone (also used by the parent dashboard). A short glyph ("أ ب") is 36% of the
+ * tile; a whole word ("رمضان") shrinks until it fits on one line, never cut.
+ */
 @Composable
 fun CoverTile(style: CoverStyle, size: Dp, modifier: Modifier = Modifier, shape: Shape = FeeloTheme.shapes.cardSmall) {
     val fg = Color(style.fg)
@@ -97,14 +106,26 @@ fun CoverTile(style: CoverStyle, size: Dp, modifier: Modifier = Modifier, shape:
         contentAlignment = Alignment.Center,
     ) {
         when (val mark = style.mark) {
-            is CoverMark.Glyph -> Text(
-                text = mark.text,
-                style = FeeloTheme.typography.displayLarge.merge(
-                    TextStyle(fontSize = (size.value * 0.36f).sp, lineHeight = (size.value * 0.5f).sp),
-                ),
-                color = fg,
-                maxLines = 1,
-            )
+            is CoverMark.Glyph -> with(LocalDensity.current) {
+                // From dp, not sp: the tile does not grow with the system font size, so neither does the glyph.
+                val fontSize = (size * 0.36f).toSp()
+                Text(
+                    text = mark.text,
+                    style = FeeloTheme.typography.displayLarge.merge(
+                        TextStyle(fontSize = fontSize, lineHeight = (size * 0.5f).toSp()),
+                    ),
+                    color = fg,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = (size * 0.14f).toSp(),
+                        maxFontSize = fontSize,
+                        stepSize = 0.5.sp,
+                    ),
+                    modifier = Modifier.padding(horizontal = size * 0.08f),
+                )
+            }
 
             is CoverMark.Icon -> Icon(
                 icon = FeeloIcons.forCoverKey(mark.key),
@@ -134,6 +155,9 @@ fun CollectionCoverShowcase() {
             stringResource(Res.string.showcase_letters),
         CoverPalettes.Numbers.toCoverStyle(CoverMark.Glyph("123")) to
             stringResource(Res.string.showcase_numbers),
+        // A whole word: it must shrink to fit the tile.
+        CoverPalettes.QuranAndDuas.toCoverStyle(CoverMark.Glyph(stringResource(Res.string.showcase_glyph_long))) to
+            stringResource(Res.string.showcase_glyph_long),
         CoverPalettes.QuranAndDuas.toCoverStyle(CoverMark.Icon("book")) to stringResource(Res.string.showcase_quran),
         CoverPalettes.Manners.toCoverStyle(CoverMark.Icon("heart")) to stringResource(Res.string.showcase_manners),
         CoverPalettes.Science.toCoverStyle(CoverMark.Icon("leaf")) to stringResource(Res.string.showcase_science),

@@ -20,6 +20,8 @@ fun Text(
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
+    /** Keeps room for this many lines even when the text is shorter. */
+    minLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis,
     /** Shrinks the text to fit (e.g. long labels on half-width buttons). */
     autoSize: TextAutoSize? = null,
@@ -32,6 +34,7 @@ fun Text(
             TextStyle(color = resolvedColor, textAlign = textAlign ?: style.textAlign),
         ),
         maxLines = maxLines,
+        minLines = minLines,
         overflow = overflow,
         softWrap = true,
         autoSize = autoSize,
